@@ -14,6 +14,12 @@ Examples:
         uv run python scripts/build_blend.py \\
             --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn \\
             --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_{b}" --group blend
+
+    低いほど良いスコア（例 ``shareholdings/d12_invst``）は ``--negate-b`` で符号を反転して合成する::
+
+        uv run python scripts/build_blend.py \\
+            --score-a composite/comp_ew --score-b shareholdings/d12_invst --negate-b \\
+            --weights 90 80 --name "comp_ew_{a}_d12invstneg_{b}" --group composite
 """
 
 from __future__ import annotations
@@ -109,6 +115,7 @@ def build(
     group: str,
     start: int | None,
     end: int | None,
+    negate_b: bool = False,
 ) -> None:
     """複合スコアを生成して ``{input_root}/alpha/{group}/{name}/YYYYMM.dat`` に書き出す。
 
@@ -121,6 +128,7 @@ def build(
         group (str): 出力グループ名。
         start (int | None): 開始年月。
         end (int | None): 終了年月。
+        negate_b (bool): ``True`` なら B の符号を反転してから合成する（低いほど良いスコア用。README には ``−B`` と記す）。
 
     Returns:
         None
@@ -129,13 +137,16 @@ def build(
     univ = store.universe(start, end)
     a = store.alpha(score_a, start, end)
     b = store.alpha(score_b, start, end)
+    if negate_b:
+        b = -b
+    b_label = f"−{score_b}" if negate_b else score_b
     logger.info(
         "A=%s %s, B=%s %s, universe %s", score_a, a.shape, score_b, b.shape, univ.shape
     )
     lines = [
-        f"## `{score_a}` × `{score_b}`",
+        f"## `{score_a}` × `{b_label}`",
         "",
-        f"`{score_a}`（A）と `{score_b}`（B）の複合スコア。各月ユニバース内で両者を Blom 正規スコアに変換し、",
+        f"`{score_a}`（A）と `{b_label}`（B）の複合スコア。各月ユニバース内で両者を Blom 正規スコアに変換し、",
         "`w·z_A + (1−w)·z_B` を再 Blom 化したもの（片方しか無い銘柄は存在する方のみ）。`scripts/build_blend.py` で生成。",
         "",
         "| スコア | A の重み | B の重み | 期間 |",
@@ -215,6 +226,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--group", default="blend", help="出力グループ（alpha/{group}/）"
     )
+    parser.add_argument(
+        "--negate-b",
+        action="store_true",
+        help="B の符号を反転してから合成する（低いほど良いスコア用）",
+    )
     parser.add_argument("--start", type=int, default=None)
     parser.add_argument("--end", type=int, default=None)
     return parser.parse_args(argv)
@@ -242,6 +258,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.group,
         args.start,
         args.end,
+        args.negate_b,
     )
 
 

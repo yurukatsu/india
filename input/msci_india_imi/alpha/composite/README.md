@@ -126,3 +126,23 @@
 | `comp_ew_90_afarf_10` | 90% | 10% | 200801〜202606 |
 | `comp_ew_80_afarf_20` | 80% | 20% | 200801〜202606 |
 | `comp_ew_70_afarf_30` | 70% | 30% | 200801〜202606 |
+
+## `composite/comp_ew` × `shareholdings/d12_ff`
+
+`composite/comp_ew`（A）と `shareholdings/d12_ff`（B）の複合スコア。各月ユニバース内で両者を Blom 正規スコアに変換し、
+`w·z_A + (1−w)·z_B` を再 Blom 化したもの（片方しか無い銘柄は存在する方のみ）。`scripts/build_blend.py` で生成。
+
+| スコア | A の重み | B の重み | 期間 |
+| --- | --- | --- | --- |
+| `comp_ew_90_d12ff_10` | 90% | 10% | 200907〜202607 |
+| `comp_ew_80_d12ff_20` | 80% | 20% | 200907〜202607 |
+
+## `composite/comp_ew` × `−shareholdings/d12_invst`
+
+`composite/comp_ew`（A）と `−shareholdings/d12_invst`（B）の複合スコア。各月ユニバース内で両者を Blom 正規スコアに変換し、
+`w·z_A + (1−w)·z_B` を再 Blom 化したもの（片方しか無い銘柄は存在する方のみ）。`scripts/build_blend.py` で生成。
+
+| スコア | A の重み | B の重み | 期間 |
+| --- | --- | --- | --- |
+| `comp_ew_90_d12invstneg_10` | 90% | 10% | 200907〜202607 |
+| `comp_ew_80_d12invstneg_20` | 80% | 20% | 200907〜202607 |
