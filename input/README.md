@@ -35,6 +35,9 @@ uv run python scripts/build_input.py all --out-dir input/another_universe
 │       ├── cgo/{cgo_Nm}/YYYYMM.dat         # Capital Gain Overhang
 │       ├── composite/{score}/YYYYMM.dat    # 合成スコア v1（comp_ew 等）と、comp_ew × 自作 AI の複合スコア（composite/README.md）
 │       ├── reprisk/repr_current_rri/YYYYMM.dat  # RepRisk Index（RRI）
+│       ├── revision/{revision_ntm,revision_ntm_t0}/YYYYMM.dat  # NTM 予想改訂（旧 R、scripts/build_revision.py、revision/README.md）
+│       ├── shareholdings/{ff_pct,promoter_pct,d12_ff,...}/YYYYMM.dat  # 保有者割合 13 本（Datastream、scripts/build_shareholdings.py、shareholdings/README.md）
+│       ├── sentiment/{sent12,sent3,sent_chg,...}/YYYYMM.dat  # 従業員口コミセンチメント 6 本（scripts/build_sentiment.py、sentiment/README.md）
 │       ├── attributes/{gics,size,cap,...}/YYYYMM.dat  # 銘柄属性（data/universe 由来、アルファではない）
 │       ├── my_ai/{score_name}/YYYYMM.dat  # 自作 AI モデル（india-ai-model の export、--my-ai-dir）
 │       ├── my_ai_neu/{name}/YYYYMM.dat    # 自作 AI モデルの中立化版（scripts/build_neutralize.py、定義は my_ai_neu/README.md）
@@ -69,6 +72,9 @@ SEDOL・CUSIP・ISIN・GID が混入していないことを確認済み（`gid 
 | `alpha/my_ai_neu` | `my_ai/*`, `univ/`, `attributes/gics`, `core/vola60` | 各月ユニバース内でスコアを Blom 化し、log 時価総額・`vola60`・セクターダミーへの OLS 残差を再 Blom 化（`scripts/build_neutralize.py`） |
 | `alpha/attributes` | `data/universe` | `gics`（8 桁整数）/ `size` / `cap` / `shares` / `price` を数値スコアとして格納。業種・サイズ分析用 |
 | `alpha/cgo`, `alpha/composite`, `alpha/reprisk` | `data/cgo`, `data/composite`, `data/reprisk` | 列ごとに 1 スコア（`YYYYMM.pkl` / `YYYYMM.csv`）。NaN 行は除外 |
+| `alpha/revision` | `data/revision` | `scripts/build_revision.py`。元データの 0 埋め（欠損）を NaN に戻し、各月ユニバースに絞る（元データには将来ユニバース入りする銘柄の行がある）。`revision_ntm` は t−1 月の値（1 か月ラグ、推奨）、`revision_ntm_t0` は t 月の値（取得時点が未確認で、t+1 の改訂情報を一部含む疑い。研究用）。`build_input.py all` では生成しない |
+| `alpha/shareholdings` | `data/shareholdings`（SEDOL キー） | `scripts/build_shareholdings.py`。SEDOL → BID は `build_market_panel.sedol_map`。ファイル 200806 以降、`VALDATE` が 3 か月超古い行は除外。仮置き（`strat_hold_pct` 欠損・浮動株 100）は過去 12 か月のファイルだけを見て「戦略保有なし」か欠損かを決める。変化は同じ `INFOCODE` どうしのみ。**スコア月 t にファイル t−1**（1 か月ラグ）。各月ユニバースに絞る。`build_input.py all` では生成しない |
+| `alpha/sentiment` | `data/sentiment/sentiment_score_all.csv`, `factset_bid_map.csv` | `scripts/build_sentiment.py`。rcid → BID は社名マッチング + LLM 判定 + `MAP_OVERRIDES`（`accepted` 行のみ、`valid_from`/`valid_to` はスコア月に適用）。口コミ件数で加重した 12 / 3 か月平均（最低 30 / 15 件）。**月末 t は口コミ月 t−1 まで**（公表ラグ 1 か月、仮定）。ポイント・イン・タイムではない。各月ユニバースに絞る。`build_input.py all` では生成しない |
 
 ### リターン（`risk_models/GEMLT/return`）
 
@@ -94,13 +100,18 @@ SEDOL・CUSIP・ISIN・GID が混入していないことを確認済み（`gid 
 
 注意:
 
-- `alpha` はユニバースで絞り込んでいない（`alt` は universe 外の銘柄を含む）。利用側で `univ` と結合すること。
+- `build_input.py` が作る `alpha` はユニバースで絞り込んでいない（`alt` は universe 外の銘柄を含む）。利用側で `univ` と結合すること。個別スクリプトで作るグループ（`revision`, `shareholdings`, `sentiment`, `abn_to` など）は各月ユニバースに絞ってある。
+- `build_input.py` 以外で作るグループは `alpha/LIST.md` に載らない。定義は各グループの `README.md` を参照。
 - `data/turnover`, `data/map_code` は変換対象外。
 
 ## 会社環境での再生成手順（最適化の入力に使う場合）
 
 ```bash
 uv run python scripts/build_input.py all                       # univ / bm / risk_models / alpha（core, ai, alt, cgo, composite, attributes, my_ai）
+uv run python scripts/build_revision.py                         # alpha/revision（NTM 予想改訂、univ/ を先に作っておく）
+uv run python scripts/build_shareholdings.py                    # alpha/shareholdings（data/shareholdings の CSV を先に作っておく。下記）
+uv run python scripts/build_sentiment.py                        # alpha/sentiment（data/sentiment/factset_bid_map.csv が必要）
+uv run python scripts/build_macro.py                            # data/macro/{daily.pkl,series.csv,monthly.pkl}（alpha ではなく市場の状態変数）
 uv run python scripts/build_input.py alpha --alpha-groups my_ai --my-ai-dir /path/to/india-ai-model/output   # 自作 AI の export 先を指定
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn     --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_{b}"     --group composite
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn_hl1 --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_hl1_{b}" --group composite
@@ -111,3 +122,61 @@ uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai
 ```
 
 最適化（bax）の `fn_alpha` には `input/msci_india_imi/alpha/composite/<score>/$L.dat` を指定する（ファイル形式は bax の alpha 入力と同じ `#bid score` + 空白区切り）。
+
+## 追加データ（2026-12）
+
+受け取ったアーカイブ 3 つ（`prices.zip`, `shareholdings.zip`, 日次株価の `india.zip`）と Bloomberg のマクロ系列を、次のように `data/` に置いた（`data/*` は git 管理外）。
+
+| 置き場所 | 元 | 中身・使い方 |
+| --- | --- | --- |
+| `data/archive/{prices.zip,shareholdings.zip,india_price.zip}` | 受け取ったまま | 元のアーカイブ（再展開用に保管）。`india_price.zip` は Notion で共有された日次株価の `india.zip` を改名したもの |
+| `data/price_raw/YYYYMM.pkl` | `india_price.zip` の `india/price/` | Datastream の日次株価（200301〜202607、283 ファイル、SEDOL キー、NSE / BSE）。2026-11-30 に取り直したもので、`data/turnover_org` と同じフィードの新しい版。pandas 3 / numpy 2 で保存（数値は Decimal） |
+| `data/price/YYYYMM.csv` | `scripts/convert_price.py` | 上を一時環境で CSV に変換（列名は `turnover_org` と同じ、Decimal → float 以外は無損失）。発行済株数の列は無い |
+| `data/market_panel_px/` | `build_market_panel.py --price-source price` | `data/price` の終値・OHLC・売買代金で作った共有パネル（回転率は `data/turnover`）。**イベントスタディ（`experiments/event_studies`）以降の標準**。従来の `data/market_panel` は旧来の notebook の再現用に残す |
+| `data/macro/macro.xlsx` | Bloomberg | インド国債・米国債 3M〜30Y、USDINR・DXY、コモディティ第 1・3 限月、SENSEX・NIFTY・SPX・SOX・VIX・MSCI World / EM / ACWI（暦日、2012-12〜2026-11） |
+| `data/macro/{daily.pkl,series.csv,monthly.pkl}` | `scripts/build_macro.py` | 日次 80 系列（週末のコピー行・張り付き・取り込みミスの `GIND10YR` を除去）と系列表、月次の状態 18 個。状態は `scripts/market_states.py` の `macro_states`（月末 t に確定。インド系列は月末のインド最終取引日、海外系列はその 1 営業日前まで） |
+| `data/shareholdings_raw/YYYYMM.pkl` | `shareholdings.zip` | Datastream の保有者割合（200301〜202607、283 ファイル、SEDOL キー）。pandas 3 / numpy 2 で保存されていてプロジェクト環境では読めない |
+| `data/shareholdings/YYYYMM.csv` | `scripts/convert_shareholdings.py` | 上を一時環境（pandas 3）で CSV に変換したもの（Decimal → float 以外は無損失）。`build_shareholdings.py` の入力 |
+| `data/revision/YYYYMM.csv` | `prices.zip` の `india/revision/` | 旧 R の `Revision_NTM`（201001〜202510）。列名だけ `revision_ntm` に小文字化（値は同一）。`build_revision.py` の入力 |
+| `data/sentiment/sentiment_score_all.csv` | `prices.zip` の `india/gv/` | 従業員口コミの 13 項目センチメント（rcid × 口コミ月、2015-01〜2024-09、世界 8,712 社） |
+| `data/sentiment/{ds_names.csv,match_candidates.csv,factset_bid_map.csv}` | `scripts/sentiment_match_candidates.py` ほか | 社名マッチングの材料（Datastream 名）、候補、LLM 判定後の BID ↔ rcid 対応表。**対応表は git 管理外なのでバックアップすること**（人手の修正は `build_sentiment.py` の `MAP_OVERRIDES` にも残してある） |
+| `data/volume_bbg/india_volume.xlsx` | `prices.zip` の `india/gv/` | 月次売買代金（SEDOL × 月）。`data/turnover_org` から作れる売買代金と重複するため、ファクターは作っていない（参照用に保管） |
+
+`prices.zip` のうち取り込まなかったもの:
+
+- `india/ret/`（月次 `dret`, `sret`）、`india/barra/`（Barra エクスポージャー）: `data/barra` と重複（`dret` は `barra/rtn` の `rtn/100`、エクスポージャーは同値。ユニバース外の銘柄の行が多いだけ）。
+- `india/earnings_dt/`: 決算日が 7 銘柄分だけ。
+- `india/gv/` のその他（pptx / pdf / rds / xlsx の分析資料、MSCI 指数の月次、コスト表など）、`india/script/india_an.R`・`india/lib/india_lib.R`（旧 R コード。`revision` の 0 埋めや対象銘柄の確認に参照）、`BM_List.xlsx`・`msci_india*.xlsx`: 資料。
+- **日次の株価は含まれていない**（日次株価は別に受け取った `india.zip` → `data/price`）。
+
+`data/price` と従来の価格の違い（`data/market_panel` vs `data/market_panel_px`、2003-01〜2026-07）:
+
+- 出来高・VWAP・非調整価格は `turnover_org` とほぼ同じ（非調整の値が訂正された行が約 0.5%）。累積調整係数が更新された銘柄が月 10 銘柄ほどある（以降の分割・無償増資の反映。比が一定ならリターンは変わらない）。
+- 日次リターンは 99.98% のセルで一致（|差| > 1% は 685 セル、0.017%）。差はほぼ 2 銘柄（`INDGXO1` 2011〜2018、`INDACB1` 2003）で、旧来の終値が ±50% のクリップに張り付く誤りだった。新しい価格の方がきれい。
+- 指数（`cw_imi`, `ew_imi`, `ew_small`）の年率は小数第 2 位まで同じ。過去の結論は変わらない。
+- 従来は終値を `data/turnover`、OHLC を `turnover_org` から取っていたが、`market_panel_px` は終値・OHLC が同じ出所（値幅制限の判定などで終値 = 高値を比べられる）。
+
+再生成（生データから）:
+
+```bash
+# shareholdings: 生 pkl → CSV（pandas 3 の一時環境で 1 回だけ）→ alpha
+uv run --no-project --with numpy==2.3.4 --with pandas==3.0.0 --with pyarrow==21.0.0 \
+    python -I scripts/convert_shareholdings.py --src data/shareholdings_raw --dst data/shareholdings
+uv run python scripts/build_shareholdings.py
+# 日次株価: zip → 生 pkl → CSV（pandas 3 の一時環境）→ 共有パネル
+unzip -j data/archive/india_price.zip 'india/price/*.pkl' -d data/price_raw
+uv run --no-project --with numpy==2.3.4 --with pandas==3.0.0 --with pyarrow==21.0.0 \
+    python -I scripts/convert_price.py --src data/price_raw --dst data/price
+uv run python scripts/build_market_panel.py --price-source price --panel-dir data/market_panel_px
+# macro: xlsx → daily.pkl / series.csv / monthly.pkl（カレンダーは data/market_panel/daily_index.pkl）
+uv run python scripts/build_macro.py
+# revision / sentiment
+uv run python scripts/build_revision.py
+uv run python scripts/build_sentiment.py
+# sentiment の対応候補を作り直す場合（Datastream 名のダンプは pandas 3 の一時環境で）
+uv run --no-project --with numpy==2.3.4 --with pandas==3.0.0 --with pyarrow==21.0.0 \
+    python -I scripts/sentiment_match_candidates.py --dump-ds-names
+uv run python scripts/sentiment_match_candidates.py --batch-dir /path/to/sentiment_batches
+```
+
+いずれも `univ/`（`build_input.py univ`）と `data/universe` を先に用意しておく。`build_input.py alpha` で `univ/` を作り直したら、これら 3 グループも作り直す。
