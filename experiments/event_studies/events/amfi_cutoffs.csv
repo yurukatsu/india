@@ -1,0 +1,10 @@
+list_date,large_cutoff_cr,mid_cutoff_cr,source
+2017-12-31,29304.0,8584.0,"DSIJ (first AMFI list, Jul-Dec 2017, pub Jan 2018)"
+2019-12-31,27454.0,8801.0,Business Standard 2024-06-17 (Jul-Dec 2019)
+2020-06-30,26677.0,6955.0,Business Standard 2020-07-07 (Edelweiss calc)
+2023-12-31,67000.0,22000.0,Business Standard 2024-01-04
+2024-06-30,84300.0,27600.0,Business Today 2024-07-05
+2024-12-31,100000.0,33200.0,Business Today 2025-01-06
+2025-06-30,91600.0,30800.0,Business Today 2025-07-07
+2025-12-31,105000.0,34800.0,Business Standard 2025-12-26 (Nuvama est)
+2026-06-30,106000.0,33600.0,5paisa (Nuvama est)

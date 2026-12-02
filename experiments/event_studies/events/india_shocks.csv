@@ -1,0 +1,14 @@
+name,start,end,after_hours,source,note
+black_monday_2004,2004-05-14,2004-05-17,False,press reports (Left parties on disinvestment; circuit on 2004-05-17),"post-election, PSU disinvestment fear"
+satyam_2009,2009-01-07,2009-01-09,False,Satyam chairman letter to SEBI/BSE released intraday 2009-01-07,"accounting fraud, IT / governance"
+taper_tantrum_2013,2013-05-22,2013-08-28,True,Bernanke testimony 2013-05-22 (US); USDINR peak 68.8 on 2013-08-28,"INR crisis, current-account deficit"
+demonetisation_2016,2016-11-08,2016-11-30,True,PM address 2016-11-08 20:00 IST,confounded with US election result 2016-11-09
+gst_launch_2017,2017-07-01,2017-07-14,False,GST rollout midnight 2017-06-30/07-01 (Saturday); long anticipated,"anticipated, low information"
+ilfs_nbfc_2018,2018-09-21,2018-10-19,False,DHFL -42% intraday 2018-09-21 after debt sale by an MF; IL&FS defaults Sep 2018,NBFC liquidity crisis
+corp_tax_cut_2019,2019-09-20,2019-09-23,False,FM press conference 2019-09-20 ~10:30 IST (base rate 30% -> 22%),high effective-tax-rate firms benefit
+covid_crash_2020,2020-02-20,2020-03-23,False,market peak-to-trough; national lockdown announced 2020-03-24 20:00,global + India lockdown
+yes_bank_2020,2020-03-05,2020-03-06,True,RBI moratorium on Yes Bank 2020-03-05 evening,private bank failure
+lockdown_2020,2020-03-24,2020-03-27,True,PM address 2020-03-24 20:00 IST,national lockdown
+adani_hindenburg_2023,2023-01-24,2023-02-02,True,Hindenburg report published 2023-01-24 (US morning = IST evening),group governance shock; 2023-01-26 holiday
+sebi_smallcap_froth_2024,2024-03-11,2024-03-13,False,SEBI chair remarks on small/mid-cap froth 2024-03-11; MF stress-test disclosures due 2024-03-15,domestic-MF small-cap flows
+election_shock_2024,2024-06-04,2024-06-04,False,Election Commission of India (counting day); press reports,BJP short of majority

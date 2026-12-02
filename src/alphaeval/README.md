@@ -14,6 +14,8 @@ alphaeval/
 ├── industry.py    # 業種間・業種内分解（業種中央値 / MAD 標準化、混合比率 w、業種 R²、EW ユニバース対比の分位超過）
 ├── metrics.py     # Return / Risk / R/R / MaxDD / Turnover / TE / IR / β
 ├── report.py      # アルファ横断レポート（Q5 EW/CW 超過・Q5−Q1・税後・IC の累積図、年率棒グラフ、指標表。drtn/srtn 対応）
+├── walsh.py       # ブール型ルールの Walsh 分解（交互作用プロファイル、予測回転率・二次コスト、打ち切り、持続性の実測）
+├── event.py       # イベントスタディ（日次パネル読み込み、サイズ×セクターのマッチ基準、異常リターン、イベント窓、CAR のクラスタ t・BMP、カレンダータイム、市場全体イベントの置換検定、BH）
 ├── tax/
 │   ├── schedule.py  # 税率スケジュール（インド FPI プリセット、CSV 読み込み、定数）
 │   └── ledger.py    # FIFO ロット台帳による税控除後シミュレーション
@@ -213,3 +215,47 @@ plot_cumulative(
 plot_cross_alpha_bars(reports)  # 同じ指標の年率（IC は平均）をスコア横断の棒グラフで
 summary_table(reports)  # 行 = スコア、列 = (リターン種別, 指標) の表
 ```
+
+## イベントスタディ: `alphaeval.event`
+
+日次パネルを読む `load_daily_panel` と、日付 × 銘柄のワイドパネル向けの関数からなる。`scripts/` には依存しない。
+日次パネルは既定で **新しい価格データ（`data/price`）から作った `data/market_panel_px/`** を読む
+（`uv run python scripts/build_market_panel.py --price-source price --panel-dir data/market_panel_px`）。
+旧価格ソースの `data/market_panel/` は過去のノートブックの再現用で、`load_daily_panel("data", panel_dir="market_panel")`
+と明示したときだけ使う。
+
+```python
+from alphaeval.event import (
+    load_daily_panel, matched_benchmark, abnormal_returns, membership_events,
+    event_window, event_sigma, car_summary, calendar_time_alpha, market_event_test,
+    plot_caar, bh_adjust,
+)
+
+p = load_daily_panel("data")  # data/market_panel_px。ret（クリップ済み）/ ret_raw / member / size / sector / index
+# 追加フィールド: load_daily_panel("data", extra_fields=("turnover", "value"), monthly_fields=("drtn",))
+bench = matched_benchmark(p.ret, p.size, p.sector, p.member)  # サイズ区分 × GICS の EW（自分を除く）
+ar = abnormal_returns(p.ret, "matched", matched=bench)  # "market"（cw_imi 等）/ "market_model" も可
+ev = membership_events(p.monthly["cap"], p.days).query("kind == 'entry'")  # 列 bid / date
+w = event_window(ar, ev, pre=60, post=60)  # 行 = イベント、列 = 相対日
+table = car_summary(w, ev, sigma=event_sigma(ar, ev))  # all / IS / OOS / ex2020 × 区間
+table["q"] = bh_adjust(table["p_c"])  # 検定の族の中で BH
+ct = calendar_time_alpha(ev, p.ret, p.market("cw_imi"), hold=(1, 60), matched=bench)
+plot_caar({"採用": w}, start=-60)
+
+# 市場全体のイベント（予算・RBI など）はイベント日を 1 観測として非イベント日の無作為抽出と比べる
+res = market_event_test(p.market("cw_imi"), budget_dates, window=(0, 0), same_month=True)
+```
+
+規約と注意:
+
+- 相対日 0 は `date` 以上の最初の営業日。取引時間後の発表は `strict=True`（翌営業日が 0 日目）。日次パネルは平日のみで、
+  土曜の特別取引（2020-02-01・2025-02-01 の予算日など）は入っていない（月曜の終値前日比に含まれる）。
+- 主要な検定は `car_summary` の `t_c` / `p_c`（同じ日のイベントを平均してから日付間で t）。`bmp_t` は横断相関を
+  無視するので大きく出やすい。窓が重なる長期 CAR は `cluster="month"` や `calendar_time_alpha`（NW t）でも確認する。
+- `ret` は |r| ≤ 0.5 でクリップ済み。値幅制限やサーキットの研究は `ret_raw`（クリップなし）を使う。
+- `size` / `sector` は非構成の月も前後の値で埋めている（採用前・除外後の銘柄に基準を与えるため。採用前のサイズ区分は
+  わずかに先読み）。基準の構成は `member` の銘柄だけ。
+- `membership_events` の採用・除外は月末スナップショットで分かるもので、MSCI の実際の発表日（約 2 週間前）ではない。
+- 市場全体のイベントの `market_event_test` は 1 日付 = 1 観測。イベントが 20 個程度なら検出力は低く、部分期間（IS など）で
+  数個しか無いと t 値は意味を持たない。`p_perm`（非イベント日の無作為抽出、`same_month=True` で月を揃える）を主に見る。
+- 列は月次ユニバースに一度でも入った全 BID（1063）。2003-01〜2026-07、5836 営業日。

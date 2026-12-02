@@ -16,10 +16,21 @@
 - オーバーナイト = 始値 / 前日終値 − 1、日中 = 終値 / 始値 − 1（``turnover_org`` の調整済み価格）。
 - 月次の指数は ``drtn``（配当込み）で、日次の指数は価格リターン（配当なし）。``drtn`` の −1e9（%）、``pbr`` / ``per`` / ``dy`` の絶対値 1e4 以上（−999999998、±10000）は欠損とする。
 
+価格の出所（``--price-source``）:
+
+- ``turnover``（既定、従来どおり）: 終値は ``data/turnover``、始値・高値・安値・売買代金は ``data/turnover_org``。
+- ``price``: 終値・始値・高値・安値・売買代金をすべて ``data/price``（2026-11-30 に取り直した Datastream 日次価格、
+  ``scripts/convert_price.py`` で変換）から作る。回転率は発行済株数が要るので ``data/turnover`` のまま。
+  出力先は ``data/market_panel_px`` を推奨（従来のパネルを残す）。
+
 Examples:
     パネルを作る（初回のみ、数分）::
 
         uv run python scripts/build_market_panel.py
+
+    新しい日次価格（``data/price``）で別のパネルを作る::
+
+        uv run python scripts/build_market_panel.py --price-source price --panel-dir data/market_panel_px
 
     ノートブックから読む::
 
@@ -43,6 +54,8 @@ logger = logging.getLogger("build_market_panel")
 
 DEFAULT_DATA_ROOT = Path("data")
 DEFAULT_PANEL_DIR = DEFAULT_DATA_ROOT / "market_panel"
+PRICE_SOURCES: dict[str, str] = {"turnover": "turnover_org", "price": "price"}
+"""``--price-source`` → OHLC を読む ``data`` 以下のディレクトリ。"""
 
 RETURN_CLIP = 0.5  # 日次リターンの絶対値の上限
 MAX_FFILL_DAYS = 5  # 終値の前方補完の上限（営業日）
@@ -233,14 +246,18 @@ def _resolve_sedols(mapping: pd.DataFrame, yyyymm: int) -> pd.DataFrame:
     return m[["sedol", "bid"]]
 
 
-def load_daily_ohlc(data_root: Path, mapping: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """``data/turnover_org/*.csv`` から始値・高値・安値・終値と売買代金（INR）を読む。
+def load_daily_ohlc(
+    data_root: Path, mapping: pd.DataFrame, subdir: str = "turnover_org"
+) -> dict[str, pd.DataFrame]:
+    """``data/{subdir}/*.csv`` から始値・高値・安値・終値と売買代金（INR）を読む。
 
-    1 つの BID に同日 2 つの SEDOL がある場合は出来高の多い方を採る。
+    1 つの BID に同日 2 つの SEDOL がある場合は出来高の多い方を採る。``data/turnover_org`` と
+    ``data/price``（:mod:`convert_price` の出力）は同じ列名なので、どちらも読める。
 
     Args:
         data_root (Path): ``data`` ディレクトリ。
         mapping (pd.DataFrame): :func:`sedol_map` の出力。
+        subdir (str): ``turnover_org`` または ``price``。
 
     Returns:
         dict[str, pd.DataFrame]: ``open, high, low, close_org, value``（営業日 × 銘柄）。
@@ -260,7 +277,7 @@ def load_daily_ohlc(data_root: Path, mapping: pd.DataFrame) -> dict[str, pd.Data
     ]
     sedols = set(mapping["sedol"])
     frames = []
-    for path in sorted((data_root / "turnover_org").glob("*.csv")):
+    for path in sorted((data_root / subdir).glob("*.csv")):
         ym = int(path.stem)
         df = pd.read_csv(path, usecols=usecols, dtype={"sedol": str})
         df = df.loc[df["sedol"].isin(sedols)]
@@ -269,7 +286,7 @@ def load_daily_ohlc(data_root: Path, mapping: pd.DataFrame) -> dict[str, pd.Data
         df = df.merge(_resolve_sedols(mapping, ym), on="sedol")
         df["value"] = df["unadj_close"] * df["unadj_volume"]
         frames.append(df)
-        logger.debug("turnover_org %s: %d rows", ym, len(df))
+        logger.debug("%s %s: %d rows", subdir, ym, len(df))
     long = pd.concat(frames, ignore_index=True)
     long["date"] = pd.to_datetime(long["market_date"])
     long = long.sort_values("unadj_volume").drop_duplicates(
@@ -485,16 +502,24 @@ def build_indices(
     return pd.DataFrame(daily), pd.DataFrame(monthly)
 
 
-def build(data_root: Path, panel_dir: Path) -> None:
+def build(data_root: Path, panel_dir: Path, price_source: str = "turnover") -> None:
     """パネルを作って ``panel_dir`` に保存する。
 
     Args:
         data_root (Path): ``data`` ディレクトリ。
         panel_dir (Path): 出力先。
+        price_source (str): ``turnover``（終値は ``data/turnover``、OHLC は ``data/turnover_org``）または
+            ``price``（終値・OHLC・売買代金とも ``data/price``）。
+
+    Raises:
+        ValueError: ``price_source`` が :data:`PRICE_SOURCES` に無い場合。
 
     Examples:
         >>> build(Path("data"), Path("data/market_panel"))  # doctest: +SKIP
+        >>> build(Path("data"), Path("data/market_panel_px"), "price")  # doctest: +SKIP
     """
+    if price_source not in PRICE_SOURCES:
+        raise ValueError(f"price_source must be one of {sorted(PRICE_SOURCES)}")
     panel_dir.mkdir(parents=True, exist_ok=True)
     universe = load_universe_long(data_root)
     monthly = monthly_wide(universe)
@@ -502,12 +527,16 @@ def build(data_root: Path, panel_dir: Path) -> None:
     logger.info("universe: %d months, %d bids", len(monthly["cap"]), len(bids))
 
     close, turnover = load_daily_close_turnover(data_root, bids)
+    ohlc = load_daily_ohlc(data_root, sedol_map(universe), PRICE_SOURCES[price_source])
+    if price_source == "price":
+        close = ohlc["close_org"].reindex(columns=bids)
+        close = close.loc[:, close.notna().any()]
+        turnover = turnover.reindex(columns=close.columns)
     n_priced = close.notna().sum(axis=1)
     days = close.index[n_priced >= MIN_STOCKS_PER_DAY]
     close, turnover = close.loc[days], turnover.reindex(days)
-    logger.info("daily close: %d days x %d bids", *close.shape)
+    logger.info("daily close (%s): %d days x %d bids", price_source, *close.shape)
 
-    ohlc = load_daily_ohlc(data_root, sedol_map(universe))
     ohlc = {k: v.reindex(index=days, columns=close.columns) for k, v in ohlc.items()}
     ret = daily_returns(close)
     ret_on, ret_id = overnight_intraday(ohlc["open"], ohlc["close_org"])
@@ -622,7 +651,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         argv (Sequence[str] | None): 引数（``None`` なら ``sys.argv``）。
 
     Returns:
-        argparse.Namespace: ``data_root``, ``panel_dir``。
+        argparse.Namespace: ``data_root``, ``panel_dir``, ``price_source``。
 
     Examples:
         >>> parse_args(["--panel-dir", "x"]).panel_dir
@@ -631,6 +660,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
     p.add_argument("--panel-dir", type=Path, default=DEFAULT_PANEL_DIR)
+    p.add_argument("--price-source", choices=sorted(PRICE_SOURCES), default="turnover")
     return p.parse_args(argv)
 
 
@@ -645,7 +675,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     """
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     args = parse_args(argv)
-    build(args.data_root, args.panel_dir)
+    build(args.data_root, args.panel_dir, args.price_source)
 
 
 if __name__ == "__main__":

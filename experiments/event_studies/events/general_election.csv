@@ -1,0 +1,11 @@
+date,kind,after_hours,year,source,note
+2004-05-10,exit_poll,True,2004,exit polls released after last phase closes (evening) -> next trading day,last phase 2004-05-10
+2004-05-13,result,False,2004,Election Commission of India (counting day); press reports,NDA loses; 2004-05-17 'Black Monday' circuit
+2009-05-13,exit_poll,True,2009,exit polls released after last phase closes (evening) -> next trading day,last phase 2009-05-13
+2009-05-16,result,False,2009,Election Commission of India (counting day); press reports,Saturday -> 2009-05-18 upper circuit
+2014-05-12,exit_poll,True,2014,exit polls released after last phase closes (evening) -> next trading day,last phase 2014-05-12
+2014-05-16,result,False,2014,Election Commission of India (counting day); press reports,BJP majority
+2019-05-19,exit_poll,True,2019,exit polls released after last phase closes (evening) -> next trading day,"Sunday, last phase 2019-05-19"
+2019-05-23,result,False,2019,Election Commission of India (counting day); press reports,NDA re-elected
+2024-06-01,exit_poll,True,2024,exit polls released after last phase closes (evening) -> next trading day,"Saturday, last phase 2024-06-01"
+2024-06-04,result,False,2024,Election Commission of India (counting day); press reports,BJP short of majority (shock vs exit polls)
