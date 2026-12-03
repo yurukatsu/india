@@ -39,6 +39,7 @@ uv run python scripts/build_input.py all --out-dir input/another_universe
 │       ├── shareholdings/{ff_pct,promoter_pct,d12_ff,...}/YYYYMM.dat  # 保有者割合 13 本（Datastream、scripts/build_shareholdings.py、shareholdings/README.md）
 │       ├── sentiment/{sent12,sent3,sent_chg,...}/YYYYMM.dat  # 従業員口コミセンチメント 6 本（scripts/build_sentiment.py、sentiment/README.md）
 │       ├── macro_beta/beta_{inr,oil,oil_inr,in_rate,us_rate,em,gold,copper,vix}/YYYYMM.dat  # マクロ・ベータ 9 本（市場を制御した部分ベータ、scripts/build_macro_beta.py、macro_beta/README.md）
+│       ├── daynight/{r,id,on}_{1,7_2,12_2,60_13}, lowvol_*, *_12_2_xc, vr_12_2, zon_12_2/YYYYMM.dat  # 日中 / 夜間のモメンタム・リバーサル 23 本（scripts/build_daynight.py、daynight/README.md）
 │       ├── attributes/{gics,size,cap,...}/YYYYMM.dat  # 銘柄属性（data/universe 由来、アルファではない）
 │       ├── my_ai/{score_name}/YYYYMM.dat  # 自作 AI モデル（india-ai-model の export、--my-ai-dir）
 │       ├── my_ai_neu/{name}/YYYYMM.dat    # 自作 AI モデルの中立化版（scripts/build_neutralize.py、定義は my_ai_neu/README.md）
@@ -76,6 +77,7 @@ SEDOL・CUSIP・ISIN・GID が混入していないことを確認済み（`gid 
 | `alpha/revision` | `data/revision` | `scripts/build_revision.py`。元データの 0 埋め（欠損）を NaN に戻し、各月ユニバースに絞る（元データには将来ユニバース入りする銘柄の行がある）。`revision_ntm` は t−1 月の値（1 か月ラグ、推奨）、`revision_ntm_t0` は t 月の値（取得時点が未確認で、t+1 の改訂情報を一部含む疑い。研究用）。`build_input.py all` では生成しない |
 | `alpha/shareholdings` | `data/shareholdings`（SEDOL キー） | `scripts/build_shareholdings.py`。SEDOL → BID は `build_market_panel.sedol_map`。ファイル 200806 以降、`VALDATE` が 3 か月超古い行は除外。仮置き（`strat_hold_pct` 欠損・浮動株 100）は過去 12 か月のファイルだけを見て「戦略保有なし」か欠損かを決める。変化は同じ `INFOCODE` どうしのみ。**スコア月 t にファイル t−1**（1 か月ラグ）。各月ユニバースに絞る。`build_input.py all` では生成しない |
 | `alpha/macro_beta` | `data/market_panel_px`, `data/macro/daily.pkl`, `data/universe` | `scripts/build_macro_beta.py`。月末 t までの週次リターン（水曜終値、直近 104 週・最低 52 週）で `r_i = a + b_mkt·r_cw_imi + b_f·f` を推定し、GICS セクターへ経験ベイズ縮小した `b_f`。海外系列は基準日の 1 営業日前の値（`market_states.month_end_values`）、ブレントは `co3` のロール日を `cl3` の変化で置換。201401〜。各月ユニバースに絞る。生ベータ・標準誤差・Dimson 版・多変量版は `data/macro_beta/`。`build_input.py all` では生成せず `alpha/LIST.md` にも載らない |
+| `alpha/daynight` | `data/price`（`data/events_cache/raw_price.pkl`）、`data/market_panel_px` の営業日・BID | `scripts/build_daynight.py`。Barardehi–Bogousslavsky–Muravyev (2026) の日中 / 夜間シグナル。調整済み始値・終値（クリップなし）から 24 時間 `log(C/C_prev)`・日中 `log(C/O)`・夜間（差）を作り、形成期間（1、7-2、12-2、60-13 か月）で足す。低（高）出来高日版、値幅制限の張り付き日を除く `_xc` 版、日中 / 夜間のボラ比 `vr_12_2`、夜間 0 の日の割合 `zon_12_2`。月末 t まで。200301〜（12-2 は 200312〜、60-13 は 200712〜）。各月ユニバースに絞る。日次の分解・フラグ・月次集計は `data/daynight/`。`build_input.py all` では生成せず `alpha/LIST.md` にも載らない |
 | `alpha/sentiment` | `data/sentiment/sentiment_score_all.csv`, `factset_bid_map.csv` | `scripts/build_sentiment.py`。rcid → BID は社名マッチング + LLM 判定 + `MAP_OVERRIDES`（`accepted` 行のみ、`valid_from`/`valid_to` はスコア月に適用）。口コミ件数で加重した 12 / 3 か月平均（最低 30 / 15 件）。**月末 t は口コミ月 t−1 まで**（公表ラグ 1 か月、仮定）。ポイント・イン・タイムではない。各月ユニバースに絞る。`build_input.py all` では生成しない |
 
 ### リターン（`risk_models/GEMLT/return`）
@@ -102,7 +104,7 @@ SEDOL・CUSIP・ISIN・GID が混入していないことを確認済み（`gid 
 
 注意:
 
-- `build_input.py` が作る `alpha` はユニバースで絞り込んでいない（`alt` は universe 外の銘柄を含む）。利用側で `univ` と結合すること。個別スクリプトで作るグループ（`revision`, `shareholdings`, `sentiment`, `abn_to`, `macro_beta` など）は各月ユニバースに絞ってある。
+- `build_input.py` が作る `alpha` はユニバースで絞り込んでいない（`alt` は universe 外の銘柄を含む）。利用側で `univ` と結合すること。個別スクリプトで作るグループ（`revision`, `shareholdings`, `sentiment`, `abn_to`, `macro_beta`, `daynight` など）は各月ユニバースに絞ってある。
 - `build_input.py` 以外で作るグループは `alpha/LIST.md` に載らない。定義は各グループの `README.md` を参照。
 - `data/turnover`, `data/map_code` は変換対象外。
 
@@ -115,6 +117,7 @@ uv run python scripts/build_shareholdings.py                    # alpha/sharehol
 uv run python scripts/build_sentiment.py                        # alpha/sentiment（data/sentiment/factset_bid_map.csv が必要）
 uv run python scripts/build_macro.py                            # data/macro/{daily.pkl,series.csv,monthly.pkl}（alpha ではなく市場の状態変数）
 uv run python scripts/build_macro_beta.py                       # alpha/macro_beta + data/macro_beta（data/market_panel_px と data/macro/daily.pkl が必要。30 秒ほど）
+uv run python scripts/build_daynight.py                         # alpha/daynight + data/daynight（data/market_panel_px と data/price が必要。raw_price のキャッシュがあれば 30 秒ほど）
 uv run python scripts/build_input.py alpha --alpha-groups my_ai --my-ai-dir /path/to/india-ai-model/output   # 自作 AI の export 先を指定
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn     --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_{b}"     --group composite
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn_hl1 --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_hl1_{b}" --group composite
@@ -139,6 +142,7 @@ uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai
 | `data/macro/macro.xlsx` | Bloomberg | インド国債・米国債 3M〜30Y、USDINR・DXY、コモディティ第 1・3 限月、SENSEX・NIFTY・SPX・SOX・VIX・MSCI World / EM / ACWI（暦日、2012-12〜2026-11） |
 | `data/macro/{daily.pkl,series.csv,monthly.pkl}` | `scripts/build_macro.py` | 日次 80 系列（週末のコピー行・張り付き・取り込みミスの `GIND10YR` を除去）と系列表、月次の状態 18 個。状態は `scripts/market_states.py` の `macro_states`（月末 t に確定。インド系列は月末のインド最終取引日、海外系列はその 1 営業日前まで） |
 | `data/macro_beta/{uni,multi,prior,factors_weekly,returns_weekly}.pkl` | `scripts/build_macro_beta.py` | 個別銘柄のマクロ・ベータ（月末 × BID の生・縮小後・標準誤差・Dimson 版・多変量版）と、推定に使った週次のファクター・株式リターン。読み方は `alpha/macro_beta/README.md` |
+| `data/daynight/{daily_lr,daily_lid,daily_lon,daily_vol,daily_flags,monthly,signals}.pkl` | `scripts/build_daynight.py` | 日次の 24 時間 / 日中 / 夜間の対数リターン（営業日 × BID、float32、有効日以外 NaN）、分割調整済み出来高、ビットフラグ（有効日・夜間 0・低 / 高出来高日・値幅制限・`_xc` 除外）、月次集計、ユニバースで絞る前のシグナル。`build_daynight.load_panels` で読む。レイアウトは `alpha/daynight/README.md` |
 | `data/shareholdings_raw/YYYYMM.pkl` | `shareholdings.zip` | Datastream の保有者割合（200301〜202607、283 ファイル、SEDOL キー）。pandas 3 / numpy 2 で保存されていてプロジェクト環境では読めない |
 | `data/shareholdings/YYYYMM.csv` | `scripts/convert_shareholdings.py` | 上を一時環境（pandas 3）で CSV に変換したもの（Decimal → float 以外は無損失）。`build_shareholdings.py` の入力 |
 | `data/revision/YYYYMM.csv` | `prices.zip` の `india/revision/` | 旧 R の `Revision_NTM`（201001〜202510）。列名だけ `revision_ntm` に小文字化（値は同一）。`build_revision.py` の入力 |
@@ -176,6 +180,8 @@ uv run python scripts/build_market_panel.py --price-source price --panel-dir dat
 uv run python scripts/build_macro.py
 # マクロ・ベータ（共有パネル data/market_panel_px と data/macro/daily.pkl から。README も作り直す）
 uv run python scripts/build_macro_beta.py
+# 日中 / 夜間シグナル（data/price と共有パネルから。値幅制限の検出に data/events_cache/raw_price.pkl を作る・使う。README も作り直す）
+uv run python scripts/build_daynight.py
 # revision / sentiment
 uv run python scripts/build_revision.py
 uv run python scripts/build_sentiment.py
