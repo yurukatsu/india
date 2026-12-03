@@ -38,6 +38,7 @@ uv run python scripts/build_input.py all --out-dir input/another_universe
 │       ├── revision/{revision_ntm,revision_ntm_t0}/YYYYMM.dat  # NTM 予想改訂（旧 R、scripts/build_revision.py、revision/README.md）
 │       ├── shareholdings/{ff_pct,promoter_pct,d12_ff,...}/YYYYMM.dat  # 保有者割合 13 本（Datastream、scripts/build_shareholdings.py、shareholdings/README.md）
 │       ├── sentiment/{sent12,sent3,sent_chg,...}/YYYYMM.dat  # 従業員口コミセンチメント 6 本（scripts/build_sentiment.py、sentiment/README.md）
+│       ├── macro_beta/beta_{inr,oil,oil_inr,in_rate,us_rate,em,gold,copper,vix}/YYYYMM.dat  # マクロ・ベータ 9 本（市場を制御した部分ベータ、scripts/build_macro_beta.py、macro_beta/README.md）
 │       ├── attributes/{gics,size,cap,...}/YYYYMM.dat  # 銘柄属性（data/universe 由来、アルファではない）
 │       ├── my_ai/{score_name}/YYYYMM.dat  # 自作 AI モデル（india-ai-model の export、--my-ai-dir）
 │       ├── my_ai_neu/{name}/YYYYMM.dat    # 自作 AI モデルの中立化版（scripts/build_neutralize.py、定義は my_ai_neu/README.md）
@@ -74,6 +75,7 @@ SEDOL・CUSIP・ISIN・GID が混入していないことを確認済み（`gid 
 | `alpha/cgo`, `alpha/composite`, `alpha/reprisk` | `data/cgo`, `data/composite`, `data/reprisk` | 列ごとに 1 スコア（`YYYYMM.pkl` / `YYYYMM.csv`）。NaN 行は除外 |
 | `alpha/revision` | `data/revision` | `scripts/build_revision.py`。元データの 0 埋め（欠損）を NaN に戻し、各月ユニバースに絞る（元データには将来ユニバース入りする銘柄の行がある）。`revision_ntm` は t−1 月の値（1 か月ラグ、推奨）、`revision_ntm_t0` は t 月の値（取得時点が未確認で、t+1 の改訂情報を一部含む疑い。研究用）。`build_input.py all` では生成しない |
 | `alpha/shareholdings` | `data/shareholdings`（SEDOL キー） | `scripts/build_shareholdings.py`。SEDOL → BID は `build_market_panel.sedol_map`。ファイル 200806 以降、`VALDATE` が 3 か月超古い行は除外。仮置き（`strat_hold_pct` 欠損・浮動株 100）は過去 12 か月のファイルだけを見て「戦略保有なし」か欠損かを決める。変化は同じ `INFOCODE` どうしのみ。**スコア月 t にファイル t−1**（1 か月ラグ）。各月ユニバースに絞る。`build_input.py all` では生成しない |
+| `alpha/macro_beta` | `data/market_panel_px`, `data/macro/daily.pkl`, `data/universe` | `scripts/build_macro_beta.py`。月末 t までの週次リターン（水曜終値、直近 104 週・最低 52 週）で `r_i = a + b_mkt·r_cw_imi + b_f·f` を推定し、GICS セクターへ経験ベイズ縮小した `b_f`。海外系列は基準日の 1 営業日前の値（`market_states.month_end_values`）、ブレントは `co3` のロール日を `cl3` の変化で置換。201401〜。各月ユニバースに絞る。生ベータ・標準誤差・Dimson 版・多変量版は `data/macro_beta/`。`build_input.py all` では生成せず `alpha/LIST.md` にも載らない |
 | `alpha/sentiment` | `data/sentiment/sentiment_score_all.csv`, `factset_bid_map.csv` | `scripts/build_sentiment.py`。rcid → BID は社名マッチング + LLM 判定 + `MAP_OVERRIDES`（`accepted` 行のみ、`valid_from`/`valid_to` はスコア月に適用）。口コミ件数で加重した 12 / 3 か月平均（最低 30 / 15 件）。**月末 t は口コミ月 t−1 まで**（公表ラグ 1 か月、仮定）。ポイント・イン・タイムではない。各月ユニバースに絞る。`build_input.py all` では生成しない |
 
 ### リターン（`risk_models/GEMLT/return`）
@@ -100,7 +102,7 @@ SEDOL・CUSIP・ISIN・GID が混入していないことを確認済み（`gid 
 
 注意:
 
-- `build_input.py` が作る `alpha` はユニバースで絞り込んでいない（`alt` は universe 外の銘柄を含む）。利用側で `univ` と結合すること。個別スクリプトで作るグループ（`revision`, `shareholdings`, `sentiment`, `abn_to` など）は各月ユニバースに絞ってある。
+- `build_input.py` が作る `alpha` はユニバースで絞り込んでいない（`alt` は universe 外の銘柄を含む）。利用側で `univ` と結合すること。個別スクリプトで作るグループ（`revision`, `shareholdings`, `sentiment`, `abn_to`, `macro_beta` など）は各月ユニバースに絞ってある。
 - `build_input.py` 以外で作るグループは `alpha/LIST.md` に載らない。定義は各グループの `README.md` を参照。
 - `data/turnover`, `data/map_code` は変換対象外。
 
@@ -112,6 +114,7 @@ uv run python scripts/build_revision.py                         # alpha/revision
 uv run python scripts/build_shareholdings.py                    # alpha/shareholdings（data/shareholdings の CSV を先に作っておく。下記）
 uv run python scripts/build_sentiment.py                        # alpha/sentiment（data/sentiment/factset_bid_map.csv が必要）
 uv run python scripts/build_macro.py                            # data/macro/{daily.pkl,series.csv,monthly.pkl}（alpha ではなく市場の状態変数）
+uv run python scripts/build_macro_beta.py                       # alpha/macro_beta + data/macro_beta（data/market_panel_px と data/macro/daily.pkl が必要。30 秒ほど）
 uv run python scripts/build_input.py alpha --alpha-groups my_ai --my-ai-dir /path/to/india-ai-model/output   # 自作 AI の export 先を指定
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn     --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_{b}"     --group composite
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn_hl1 --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_hl1_{b}" --group composite
@@ -135,6 +138,7 @@ uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai
 | `data/market_panel_px/` | `build_market_panel.py --price-source price` | `data/price` の終値・OHLC・売買代金で作った共有パネル（回転率は `data/turnover`）。**イベントスタディ（`experiments/event_studies`）以降の標準**。従来の `data/market_panel` は旧来の notebook の再現用に残す |
 | `data/macro/macro.xlsx` | Bloomberg | インド国債・米国債 3M〜30Y、USDINR・DXY、コモディティ第 1・3 限月、SENSEX・NIFTY・SPX・SOX・VIX・MSCI World / EM / ACWI（暦日、2012-12〜2026-11） |
 | `data/macro/{daily.pkl,series.csv,monthly.pkl}` | `scripts/build_macro.py` | 日次 80 系列（週末のコピー行・張り付き・取り込みミスの `GIND10YR` を除去）と系列表、月次の状態 18 個。状態は `scripts/market_states.py` の `macro_states`（月末 t に確定。インド系列は月末のインド最終取引日、海外系列はその 1 営業日前まで） |
+| `data/macro_beta/{uni,multi,prior,factors_weekly,returns_weekly}.pkl` | `scripts/build_macro_beta.py` | 個別銘柄のマクロ・ベータ（月末 × BID の生・縮小後・標準誤差・Dimson 版・多変量版）と、推定に使った週次のファクター・株式リターン。読み方は `alpha/macro_beta/README.md` |
 | `data/shareholdings_raw/YYYYMM.pkl` | `shareholdings.zip` | Datastream の保有者割合（200301〜202607、283 ファイル、SEDOL キー）。pandas 3 / numpy 2 で保存されていてプロジェクト環境では読めない |
 | `data/shareholdings/YYYYMM.csv` | `scripts/convert_shareholdings.py` | 上を一時環境（pandas 3）で CSV に変換したもの（Decimal → float 以外は無損失）。`build_shareholdings.py` の入力 |
 | `data/revision/YYYYMM.csv` | `prices.zip` の `india/revision/` | 旧 R の `Revision_NTM`（201001〜202510）。列名だけ `revision_ntm` に小文字化（値は同一）。`build_revision.py` の入力 |
@@ -170,6 +174,8 @@ uv run --no-project --with numpy==2.3.4 --with pandas==3.0.0 --with pyarrow==21.
 uv run python scripts/build_market_panel.py --price-source price --panel-dir data/market_panel_px
 # macro: xlsx → daily.pkl / series.csv / monthly.pkl（カレンダーは data/market_panel/daily_index.pkl）
 uv run python scripts/build_macro.py
+# マクロ・ベータ（共有パネル data/market_panel_px と data/macro/daily.pkl から。README も作り直す）
+uv run python scripts/build_macro_beta.py
 # revision / sentiment
 uv run python scripts/build_revision.py
 uv run python scripts/build_sentiment.py
