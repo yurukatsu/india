@@ -40,6 +40,7 @@ uv run python scripts/build_input.py all --out-dir input/another_universe
 │       ├── sentiment/{sent12,sent3,sent_chg,...}/YYYYMM.dat  # 従業員口コミセンチメント 6 本（scripts/build_sentiment.py、sentiment/README.md）
 │       ├── macro_beta/beta_{inr,oil,oil_inr,in_rate,us_rate,em,gold,copper,vix}/YYYYMM.dat  # マクロ・ベータ 9 本（市場を制御した部分ベータ、scripts/build_macro_beta.py、macro_beta/README.md）
 │       ├── daynight/{r,id,on}_{1,7_2,12_2,60_13}, lowvol_*, *_12_2_xc, vr_12_2, zon_12_2/YYYYMM.dat  # 日中 / 夜間のモメンタム・リバーサル 23 本（scripts/build_daynight.py、daynight/README.md）
+│       ├── ml_core/{ridge,lasso,enet,ols}_{comp,comp_ret,comp_peer,all,sleeve}/YYYYMM.dat  # comp_ew の構成ファクターから翌月リターンを予測する線形回帰 16 本（scripts/ml_core.py、ml_core/README.md）
 │       ├── attributes/{gics,size,cap,...}/YYYYMM.dat  # 銘柄属性（data/universe 由来、アルファではない）
 │       ├── my_ai/{score_name}/YYYYMM.dat  # 自作 AI モデル（india-ai-model の export、--my-ai-dir）
 │       ├── my_ai_neu/{name}/YYYYMM.dat    # 自作 AI モデルの中立化版（scripts/build_neutralize.py、定義は my_ai_neu/README.md）
@@ -108,6 +109,15 @@ SEDOL・CUSIP・ISIN・GID が混入していないことを確認済み（`gid 
 - `build_input.py` 以外で作るグループは `alpha/LIST.md` に載らない。定義は各グループの `README.md` を参照。
 - `data/turnover`, `data/map_code` は変換対象外。
 
+## alpha/ml_core（コアファクターの線形回帰）
+
+`scripts/ml_core.py` で作る。`comp_ew` の構成要素と推定したコアファクター（`comp` 23 本。スリーブの正確なレシピは無く、スリーブの Blom スコアの横断面回帰で特定した**経験的な再構成**）などを特徴量に、
+翌月 `drtn` を Ridge / Lasso / Elastic Net / OLS で予測した値。学習方法は `../india-ai-model` に合わせた（日付内の一様順位・欠損 0.5、ターゲットは日付内ガウス順位、拡大窓・2012-12 から年 1 回再学習・検証 12 か月・エンバーゴ 1 か月、ハイパーパラメータは検証の平均順位 IC で選ぶ）。
+
+- 値はスコア月 t の予測（各月ユニバースの構成銘柄、2012-12〜2026-07）。`*_ret` は期待超過リターン（小数 / 月、日付内平均 0）、それ以外は予測ガウス順位。z 化はしていない。
+- 学習の記録（再学習ごとのパラメータ・検証 IC・係数・非ゼロ係数の数）は `data/ml_core/{name}/{pred.pkl,fit_info.json,coefs.pkl}` と `data/ml_core/meta.json`。
+- 変種の一覧と IC は `alpha/ml_core/README.md`。
+
 ## 会社環境での再生成手順（最適化の入力に使う場合）
 
 ```bash
@@ -118,6 +128,7 @@ uv run python scripts/build_sentiment.py                        # alpha/sentimen
 uv run python scripts/build_macro.py                            # data/macro/{daily.pkl,series.csv,monthly.pkl}（alpha ではなく市場の状態変数）
 uv run python scripts/build_macro_beta.py                       # alpha/macro_beta + data/macro_beta（data/market_panel_px と data/macro/daily.pkl が必要。30 秒ほど）
 uv run python scripts/build_daynight.py                         # alpha/daynight + data/daynight（data/market_panel_px と data/price が必要。raw_price のキャッシュがあれば 30 秒ほど）
+uv run python scripts/ml_core.py                                # alpha/ml_core + data/ml_core（core / cgo / composite のスリーブと GEMLT の rtn から。2 分ほど）
 uv run python scripts/build_input.py alpha --alpha-groups my_ai --my-ai-dir /path/to/india-ai-model/output   # 自作 AI の export 先を指定
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn     --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_{b}"     --group composite
 uv run python scripts/build_blend.py --score-a composite/comp_ew --score-b my_ai/ens_lgbm_dnn_hl1 --weights 50 60 70 80 90 --name "comp_ew_{a}_ai_hl1_{b}" --group composite
