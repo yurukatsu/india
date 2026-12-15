@@ -41,6 +41,7 @@ uv run python scripts/build_input.py all --out-dir input/another_universe
 │       ├── macro_beta/beta_{inr,oil,oil_inr,in_rate,us_rate,em,gold,copper,vix}/YYYYMM.dat  # マクロ・ベータ 9 本（市場を制御した部分ベータ、scripts/build_macro_beta.py、macro_beta/README.md）
 │       ├── daynight/{r,id,on}_{1,7_2,12_2,60_13}, lowvol_*, *_12_2_xc, vr_12_2, zon_12_2/YYYYMM.dat  # 日中 / 夜間のモメンタム・リバーサル 23 本（scripts/build_daynight.py、daynight/README.md）
 │       ├── ml_core/{ridge,lasso,enet,ols}_{comp,comp_ret,comp_peer,all,sleeve}/YYYYMM.dat  # comp_ew の構成ファクターから翌月リターンを予測する線形回帰 16 本（scripts/ml_core.py、ml_core/README.md）
+│       ├── holding_age/{lt_share,mean_age,cgo_st,cgo_lt,cross_gain,...}/YYYYMM.dat  # 出来高から推定した株の年齢分布と STCG / LTCG の 12 か月の崖の前後の層・2018 年の経過措置で分けた含み益 19 本（scripts/build_holding_age.py、holding_age/README.md）
 │       ├── attributes/{gics,size,cap,...}/YYYYMM.dat  # 銘柄属性（data/universe 由来、アルファではない）
 │       ├── my_ai/{score_name}/YYYYMM.dat  # 自作 AI モデル（india-ai-model の export、--my-ai-dir）
 │       ├── my_ai_neu/{name}/YYYYMM.dat    # 自作 AI モデルの中立化版（scripts/build_neutralize.py、定義は my_ai_neu/README.md）
