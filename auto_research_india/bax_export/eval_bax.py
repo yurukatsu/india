@@ -26,6 +26,7 @@ import pandas as pd
 
 from alphaeval import InputStore, india_tax_schedule
 from alphaeval.bax import (
+    BaxEvaluation,
     BaxOutput,
     evaluate_bax,
     factor_attribution,
@@ -107,6 +108,44 @@ def paired_diff(new: pd.Series, base: pd.Series) -> dict[str, float]:
         "t": newey_west_t(d, NW_LAG),
         "win": float((d > 0).mean()),
         "n": len(d),
+    }
+
+
+def summary_row(r: BaxEvaluation, a: str, b: str) -> dict[str, float]:
+    """1 本の最適化の、期間 ``a``〜``b``（リターン月）の指標。
+
+    Args:
+        r (BaxEvaluation): :func:`alphaeval.bax.evaluate_bax` の結果（税の評価つき）。
+        a (str): 最初の月（``YYYY-MM``）。
+        b (str): 最後の月。
+
+    Returns:
+        dict[str, float]: 超過（コスト前・後・税後）と t、TE（実現・推定）、IR、コスト・税・回転率、超過の最大
+        ドローダウン、保有数、アクティブシェア。リターンとリスクは %/年。
+
+    Examples:
+        >>> summary_row(res, "2013-01", "2026-07")["net"]  # doctest: +SKIP
+    """
+    t = r.table.dropna(subset=["fund"]).loc[a:b]
+    x, at = t["excess"], r.tax_table["excess_after_tax"].loc[a:b]
+    cum = x.cumsum()
+    return {
+        "months": len(t),
+        "gross": ann(t["excess_gross"]),
+        "net": ann(x),
+        "net_t": newey_west_t(x, NW_LAG),
+        "after_tax": ann(at),
+        "after_tax_t": newey_west_t(at, NW_LAG),
+        "te": x.std() * np.sqrt(12) * 100,
+        "ir_net": x.mean() / x.std() * np.sqrt(12),
+        "ir_after_tax": at.mean() / at.std() * np.sqrt(12),
+        "omega": t["omega"].mean() * 100,
+        "cost": ann(t["tr_cost"]),
+        "tax": ann(r.tax_table["tax"].loc[a:b]),
+        "turnover_1y": t["turnover"].mean() * 12,
+        "maxdd_excess": float((cum - cum.cummax()).min() * 100),
+        "n_hold": t["n_hold"].mean(),
+        "active_share": t["active_share"].mean() * 100,
     }
 
 
@@ -201,30 +240,7 @@ def main() -> None:
     rows, diffs = [], []
     for p, (a, b) in PERIODS.items():
         for n, r in res.items():
-            t = r.table.dropna(subset=["fund"]).loc[a:b]
-            x, at = t["excess"], series[n, "after_tax"].loc[a:b]
-            cum = x.cumsum()
-            rows.append(
-                {
-                    "period": p,
-                    "name": n,
-                    "months": len(t),
-                    "gross": ann(t["excess_gross"]),
-                    "net": ann(x),
-                    "net_t": newey_west_t(x, NW_LAG),
-                    "after_tax": ann(at),
-                    "after_tax_t": newey_west_t(at, NW_LAG),
-                    "te": x.std() * np.sqrt(12) * 100,
-                    "ir_net": x.mean() / x.std() * np.sqrt(12),
-                    "omega": t["omega"].mean() * 100,
-                    "cost": ann(t["tr_cost"]),
-                    "tax": ann(r.tax_table["tax"].loc[a:b]),
-                    "turnover_1y": t["turnover"].mean() * 12,
-                    "maxdd_excess": float((cum - cum.cummax()).min() * 100),
-                    "n_hold": t["n_hold"].mean(),
-                    "active_share": t["active_share"].mean() * 100,
-                }
-            )
+            rows.append({"period": p, "name": n, **summary_row(r, a, b)})
         for k in ("gross", "net", "after_tax"):
             d = paired_diff(
                 series[NEW, k].loc[a:b],

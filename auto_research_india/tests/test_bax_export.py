@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 
 from alphaeval.io import read_score_file
-from auto_research_india.bax_export import eval_bax
+from auto_research_india.bax_export import (
+    elements,
+    eval_bax,
+    eval_final,
+    eval_rot,
+    eval_rsk,
+    eval_te,
+)
 from auto_research_india.bax_export import run as bx
 
 
@@ -39,6 +47,38 @@ def test_write_names_files_by_score_month_and_clears_old(tmp_path: Path) -> None
     assert s.idxmax() == "INDAAB1" and (tmp_path / "201501.dat").read_text().startswith(
         "#bid two_axis_s"
     )
+
+
+def test_fill_neutral_keeps_values_and_skips_empty_months() -> None:
+    """値のある銘柄は変えず、欠けた構成銘柄だけ 0。構成銘柄でない銘柄と、値の無い月は NaN のまま。"""
+    idx = pd.to_datetime(["2015-01-31", "2015-02-28"])
+    z = pd.DataFrame({"A": [1.2, np.nan], "B": [np.nan, np.nan]}, index=idx)
+    m = pd.DataFrame(
+        {"A": [True, True], "B": [True, True], "C": [True, True], "D": [False, True]},
+        index=idx,
+    )
+    x = elements.fill_neutral(z, m)
+    assert x.iloc[0, :3].tolist() == [1.2, 0.0, 0.0]
+    assert np.isnan(x.iloc[0, 3])
+    assert x.iloc[1].isna().all()
+
+
+def test_element_weights_match_two_axis() -> None:
+    """B + S の比率は「二軸 + S」の中の比率と同じ。"""
+    w = elements.BLENDS["axis_bs_r3"]
+    assert w["b"] / w["S"] == bx.WEIGHTS["b"] / bx.WEIGHTS["S"]
+    assert set(elements.BLENDS["axis_s_r3"]) == {"S"}
+
+
+def test_compare_sealed_flags_differences_in_sealed_months_only() -> None:
+    """封印中の月の違いだけを数え、その後の月は見ない。"""
+    idx = pd.to_datetime(["2021-11-30", "2021-12-31", "2022-01-31"])
+    x = pd.DataFrame({"A": [0.1, 0.2, 9.0], "B": [0.5, np.nan, 0.7]}, index=idx)
+    y = pd.DataFrame({"A": [0.1, 0.3], "B": [0.5, 0.4]}, index=idx[:2])
+    r = bx.compare_sealed(x, y)
+    assert r["months"] == 2 and r["last_month"] == 202112
+    assert abs(r["max_abs_diff"] - 0.1) < 1e-12
+    assert r["n_only_one"] == 1
 
 
 def test_differing_params_ignores_paths() -> None:
@@ -73,3 +113,73 @@ def test_attribution_stats_shares_sum_to_one() -> None:
     assert abs(parts["ann"].sum() - r.loc["excess_gross", "ann"]) < 1e-9
     assert abs(r.loc["specific", "predicted_vol"] - 2.5) < 1e-9
     assert abs(r.loc["excess_gross", "predicted_vol"] - 5.0) < 1e-9
+
+
+def test_run_dir_has_no_suffix_for_base_cap() -> None:
+    """5% の実行は接尾辞なし、ほかは ``_TE_<上限>``。"""
+    assert [eval_te.run_dir("comp_ew", t) for t in eval_te.TES] == [
+        "comp_ew_TE_3",
+        "comp_ew",
+        "comp_ew_TE_7",
+    ]
+
+
+def test_summary_row_annualises_and_uses_only_the_period() -> None:
+    """期間の外の月は使わず、超過は月平均 × 12、DD は累積の超過から出す。"""
+    i = pd.date_range("2020-01-31", periods=5, freq="M")
+    t = pd.DataFrame(
+        {
+            "fund": 0.0,
+            "excess": [0.9, 0.02, -0.01, -0.02, 0.05],
+            "excess_gross": [0.9, 0.03, 0.0, -0.01, 0.06],
+            "omega": 0.05,
+            "tr_cost": 0.001,
+            "turnover": 0.1,
+            "n_hold": 80,
+            "active_share": 0.6,
+        },
+        index=i,
+    )
+    tax = pd.DataFrame({"excess_after_tax": t["excess"] - 0.002, "tax": 0.002}, i)
+    r = eval_bax.summary_row(
+        SimpleNamespace(table=t, tax_table=tax), "2020-02", "2020-05"
+    )
+    assert r["months"] == 4
+    assert abs(r["net"] - 12.0) < 1e-9
+    assert abs(r["net"] - r["after_tax"] - r["tax"]) < 1e-9
+    assert abs(r["maxdd_excess"] + 3.0) < 1e-9
+    assert abs(r["turnover_1y"] - 1.2) < 1e-9
+
+
+def test_style_table_counts_months_at_either_bound() -> None:
+    """制約に当たる月は上下どちらも数え、寄与は月平均 × 12。"""
+    e = pd.DataFrame({113: [0.2, 1.0, 0.4, 0.4], 116: [-1.0, -0.9, -0.998, -0.5]})
+    c = pd.DataFrame({113: [0.01] * 4, 116: [-0.01, 0.0, 0.0, 0.01]})
+    t = eval_rsk.style_table(e, c, 1.0)
+    assert t["at_bound"].tolist() == [0.25, 0.5]
+    assert abs(t.loc[113, "ann"] - 12.0) < 1e-9 and abs(t.loc[116, "ann"]) < 1e-9
+    assert t.loc[116, "min"] == -1.0 and t.loc[116, "max"] == -0.5
+
+
+def test_gain_row_nets_losses_and_annualises_deferred_tax() -> None:
+    """短期の割合は損を差し引いた正味で、先送りの税は期間中の増加分を年率にする。"""
+    g = pd.DataFrame(
+        {
+            "gain_short": [30.0, -10.0, 0.0],
+            "gain_long": [50.0, 10.0, 0.0],
+            "liquidation": [0.02, 0.03, 0.04],
+        }
+    )
+    r = eval_rot.gain_row(g)
+    assert abs(r["short_share"] - 0.25) < 1e-9
+    assert abs(r["liquidation_end"] - 4.0) < 1e-9
+    assert abs(r["liquidation_ann"] - 12.0) < 1e-9
+
+
+def test_decide_follows_the_rule_written_before_the_results() -> None:
+    """7% は 5% を上回ったときだけ、±2σ は 0.1%/年より大きく下回ったときだけ選ぶ。"""
+    base = {(1, 5): 6.4, (1, 7): 6.2, (2, 5): 6.45, (2, 7): 6.2}
+    assert eval_final.decide(base) == (1, 5)
+    assert eval_final.decide({**base, (1, 7): 6.5}) == (1, 7)
+    assert eval_final.decide({**base, (1, 7): 6.4}) == (1, 5)
+    assert eval_final.decide({**base, (2, 5): 6.6}) == (2, 5)

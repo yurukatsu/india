@@ -52,7 +52,7 @@ auto_research_india/
   results.csv        1 トライ 1 行の主な結果（dev_* = 開発期間、h_* = 封印期間、*_rs = 税の台帳を切り捨てた評価）
   common/            構造のシグナル（structure.py、sig_*.py）、単独の物差し（standalone.py）、合成（axis.py）、記録先の差し替え（record.py）
   analysis/          第 1 ラウンド: s01〜s03、第 2 ラウンド: s04〜s09（系統ごとの走査）、s10（台帳を切り捨てた確認）、第 3 ラウンド: s11〜s15、第 4 ラウンド: s16、第 5 ラウンド: s17
-  bax_export/        「二軸 + S」（i011 の本命）を bax の alpha 入力（input/.../composite/two_axis_s）に書き出す。最適化の結果と comp_ew との比較もここ（封印期間の 5 回目の参照）
+  bax_export/        「二軸 + S」（i011 の本命）を bax の alpha 入力（input/.../composite/two_axis_s）に書き出す。最適化の結果と comp_ew との比較（封印期間の 5 回目の参照）、推定 TE の上限 3・5・7%（6 回目）、スタイルの制約 ±1σ（7 回目）、回転率の上限 15・10・7・5%/月（8・9 回目）の比較と、最終の設定（±1σ・5%/月、10 回目）もここ
   i0xx_*/            トライ（run.py、README.md、output/。i007・i009 は事後の確認の diag.py も）。第 1 ラウンド i001〜i006、第 2 ラウンド i000・i007〜i011
   final/             封印期間での評価（holdout.py = 第 1 ラウンド、holdout_round2.py = 第 2 ラウンド）
   tests/             共通部品のテスト（uv run pytest auto_research_india/tests）

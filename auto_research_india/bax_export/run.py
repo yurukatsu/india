@@ -124,25 +124,25 @@ def extend_to(end: pd.Timestamp) -> None:
         mod.CACHE_DIR = cache
 
 
-def build_score(variant: str = "main") -> pd.DataFrame:
-    """「二軸 + S」の 0〜1 のスコア（``main`` は i011 の本命と同じ）を作る。
+def build_parts(variant: str = "main") -> dict[str, pd.DataFrame]:
+    """「二軸 + S」の部品（合成する前の sleeve_a・sleeve_b・S・sleeve_d）を作る。
 
     Args:
-        variant (str): :data:`VARIANTS` のキー。
+        variant (str): :data:`VARIANTS` のキー（S の版の違い）。
 
     Returns:
-        pd.DataFrame: スコア月 × 銘柄（構成銘柄のみ、高いほど良い）。
+        dict[str, pd.DataFrame]: :data:`WEIGHTS` のキー → スコア月 × 銘柄（高いほど良い）。
 
     Raises:
         RuntimeError: S の部品が :data:`S_COMPONENTS` と違うとき。
+        ValueError: ``variant`` が :data:`VARIANTS` に無いとき。
 
     Examples:
-        >>> s = build_score()  # doctest: +SKIP
+        >>> parts = build_parts("r3")  # doctest: +SKIP
     """
     from auto_research.common import data
     from auto_research_india.common import axis
     from auto_research_india.i007_structure_axis.run import components
-    from auto_research_india.i010_distortion_axis_v2.run import blend
 
     table = axis.load_scans()
     comps, _ = components(table)
@@ -159,13 +159,32 @@ def build_score(variant: str = "main") -> pd.DataFrame:
         s = axis.composite_specs(s_specs(table, peer_rev3r_spec()))
     else:
         raise ValueError(f"未知の版: {variant}")
-    parts = {
+    return {
         "a": data.alpha("composite/sleeve_a"),
         "b": data.alpha("composite/sleeve_b"),
         "S": s,
         "d": data.alpha("composite/sleeve_d"),
     }
-    return blend(parts, WEIGHTS)
+
+
+def build_score(variant: str = "main") -> pd.DataFrame:
+    """「二軸 + S」の 0〜1 のスコア（``main`` は i011 の本命と同じ）を作る。
+
+    Args:
+        variant (str): :data:`VARIANTS` のキー。
+
+    Returns:
+        pd.DataFrame: スコア月 × 銘柄（構成銘柄のみ、高いほど良い）。
+
+    Raises:
+        RuntimeError: S の部品が :data:`S_COMPONENTS` と違うとき。
+
+    Examples:
+        >>> s = build_score()  # doctest: +SKIP
+    """
+    from auto_research_india.i010_distortion_axis_v2.run import blend
+
+    return blend(build_parts(variant), WEIGHTS)
 
 
 def write(score: pd.DataFrame, out_dir: Path = OUT_DIR, name: str = NAME) -> list[int]:
@@ -182,13 +201,29 @@ def write(score: pd.DataFrame, out_dir: Path = OUT_DIR, name: str = NAME) -> lis
     Examples:
         >>> write(build_score())  # doctest: +SKIP
     """
+    return write_values(blom(score), out_dir, name)
+
+
+def write_values(z: pd.DataFrame, out_dir: Path, name: str) -> list[int]:
+    """値をそのまま ``out_dir/YYYYMM.dat`` に書き出す（既存のファイルは先に消す。値の無い月は書かない）。
+
+    Args:
+        z (pd.DataFrame): スコア月 × 銘柄の値（正規スコア）。
+        out_dir (Path): 出力先。
+        name (str): スコア名（ヘッダー ``#bid {name}``）。
+
+    Returns:
+        list[int]: 書き出した年月。
+
+    Examples:
+        >>> write_values(blom(build_score()), OUT_DIR, NAME)  # doctest: +SKIP
+    """
     from alphaeval.dates import to_int
     from alphaeval.io import write_score_file
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for p in out_dir.glob("*.dat"):
         p.unlink()
-    z = blom(score)
     done = []
     for date, row in z.iterrows():
         s = row.dropna()
@@ -238,7 +273,25 @@ def check(score: pd.DataFrame, variant: str = "main") -> pd.Series:
         env=env,
         cwd=ROOT,
     )
-    sealed = pd.read_pickle(check_path(variant))
+    return compare_sealed(score, pd.read_pickle(check_path(variant)))
+
+
+def compare_sealed(score: pd.DataFrame, sealed: pd.DataFrame) -> pd.Series:
+    """封印を解いて作ったスコアと封印中のスコアを、封印中の最後の月まで比べる。
+
+    Args:
+        score (pd.DataFrame): 封印を解いて作ったスコア（スコア月 × 銘柄）。
+        sealed (pd.DataFrame): 封印中に作ったスコア。
+
+    Returns:
+        pd.Series: ``months``・``last_month``・``max_abs_diff``・``n_only_one``（片方にしか値が無い銘柄・月の数）。
+
+    Examples:
+        >>> i = pd.to_datetime(["2021-11-30", "2021-12-31", "2022-01-31"])
+        >>> x = pd.DataFrame({"A": [0.1, 0.2, 0.3], "B": [0.5, np.nan, 0.7]}, index=i)
+        >>> compare_sealed(x, x.iloc[:2]).tolist()
+        [2.0, 202112.0, 0.0, 0.0]
+    """
     a = score.loc[: sealed.index.max()].reindex(
         index=sealed.index, columns=sealed.columns.union(score.columns)
     )
