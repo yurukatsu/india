@@ -1,0 +1,13 @@
+item,value,t
+any_avoid_share,24.25100100022498,
+cut_also_sell3,91.17489270386267,
+rebuilt_vs_file_corr,0.9999999999999997,
+bm_weight ev:lc_hit,0.14725410308897824,
+bm_weight ev:prom_cut,3.368613212596199,
+bm_weight ev:uc_hit,0.20290230110699337,
+bm_weight own:mps,3.7716128887258256,
+bm_weight own:prom_sell3,6.190452501516993,
+bm_weight ret:lc_12m,0.7115963251612568,
+bm_weight ret:uc_12m,0.8404597837337342,
+full_minus_rank_only q5_ew,-0.613473057672841,-0.5626353096815958
+full_minus_rank_only hy_vs_ew,-0.11959113730715416,-0.13764321907718438

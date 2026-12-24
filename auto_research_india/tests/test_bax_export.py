@@ -7,9 +7,11 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from alphaeval.io import read_score_file
 from auto_research_india.bax_export import (
+    brinson,
     discretize,
     elements,
     eval_bax,
@@ -215,3 +217,47 @@ def test_read_scores_round_trips_written_files(tmp_path: Path) -> None:
     bx.write_values(z, tmp_path, "x_q5")
     got = discretize.read_scores(tmp_path)
     pd.testing.assert_frame_equal(got, z, check_freq=False, check_names=False)
+
+
+def _brinson_case() -> dict[str, pd.Series]:
+    """BM に無い区分（小型株）を持つ、乱数の 1 か月分の入力を作る。
+
+    Returns:
+        dict[str, pd.Series]: ``wp``・``wb``・``r``・``univ``・``size``・``gics``。
+    """
+    rng = np.random.default_rng(0)
+    n = 90
+    size = pd.Series(np.repeat([1, 2, 3], n // 3))
+    w = {k: pd.Series(rng.random(n)) for k in ("wp", "wb", "univ")}
+    w["wb"] = w["wb"].where(size < 3, 0.0)
+    return {
+        **{k: v / v.sum() for k, v in w.items()},
+        "r": pd.Series(rng.normal(0.01, 0.1, n)),
+        "size": size,
+        "gics": pd.Series(rng.choice([10, 20, 40], n)),
+    }
+
+
+def test_brinson_effects_add_up_to_the_excess() -> None:
+    """配分と銘柄選択の合計は、BM に無い区分があっても超過リターンに一致する。"""
+    c = _brinson_case()
+    excess = float(((c["wp"] - c["wb"]) * c["r"]).sum())
+    args = (c["wp"], c["wb"], c["r"], c["univ"])
+    flat = brinson.brinson_effects(*args, c["size"])
+    assert flat[["allocation", "selection"]].to_numpy().sum() == pytest.approx(excess)
+    nested = brinson.nested_effects(*args, c["size"], c["gics"])
+    effects = ["allocation", "inner_allocation", "selection"]
+    assert nested[effects].to_numpy().sum() == pytest.approx(excess)
+    # 外側の配分は、サイズだけで分けたときと同じ
+    pd.testing.assert_series_equal(nested["allocation"], flat["allocation"])
+
+
+def test_brinson_selection_is_zero_when_holding_the_reference() -> None:
+    """区分の中を基準と同じ比率で持てば、銘柄選択は 0 で、超過は配分だけになる。"""
+    c = _brinson_case()
+    ref = brinson.reference_weights(c["wb"], c["univ"], c["size"])
+    assert ref.groupby(c["size"]).sum().tolist() == pytest.approx([1.0, 1.0, 1.0])
+    wp = ref * c["size"].map({1: 0.5, 2: 0.1, 3: 0.4})
+    e = brinson.brinson_effects(wp, c["wb"], c["r"], c["univ"], c["size"])
+    assert e["selection"].abs().max() < 1e-12
+    assert e["allocation"].abs().max() > 1e-6
