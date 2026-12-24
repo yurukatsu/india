@@ -10,6 +10,7 @@ import pandas as pd
 
 from alphaeval.io import read_score_file
 from auto_research_india.bax_export import (
+    discretize,
     elements,
     eval_bax,
     eval_final,
@@ -183,3 +184,34 @@ def test_decide_follows_the_rule_written_before_the_results() -> None:
     assert eval_final.decide({**base, (1, 7): 6.5}) == (1, 7)
     assert eval_final.decide({**base, (1, 7): 6.4}) == (1, 5)
     assert eval_final.decide({**base, (2, 5): 6.6}) == (2, 5)
+
+
+def test_discretize_gives_five_equal_groups_in_order() -> None:
+    """5 分位が同じ数ずつになり、値は決めたとおりで、順序は元と変わらず、NaN は NaN のまま。"""
+    rng = np.random.default_rng(0)
+    z = pd.DataFrame(rng.normal(size=(2, 101)))
+    z.iloc[:, 100] = np.nan
+    q = discretize.discretize(z)
+    assert q.iloc[:, 100].isna().all()
+    for t in z.index:
+        x = pd.DataFrame({"z": z.loc[t], "q": q.loc[t]}).dropna()
+        assert x["q"].value_counts().to_dict() == dict.fromkeys(discretize.VALUES, 20)
+        assert x.sort_values("z")["q"].is_monotonic_increasing
+
+
+def test_discretize_puts_ties_in_the_same_group() -> None:
+    """同じ値の銘柄は同じ分位に入る。"""
+    q = discretize.discretize(pd.DataFrame([[1.0, 1.0, 1.0, 2.0, 3.0, 4.0]]))
+    assert q.iloc[0, :3].nunique() == 1
+    assert q.iloc[0, 5] == 0.5
+
+
+def test_read_scores_round_trips_written_files(tmp_path: Path) -> None:
+    """書き出したファイルを読むと、同じ月・銘柄・値に戻る。"""
+    z = pd.DataFrame(
+        {"A": [0.5, -0.5], "B": [0.25, np.nan]},
+        index=pd.to_datetime(["2015-01-31", "2015-02-28"]),
+    )
+    bx.write_values(z, tmp_path, "x_q5")
+    got = discretize.read_scores(tmp_path)
+    pd.testing.assert_frame_equal(got, z, check_freq=False, check_names=False)
