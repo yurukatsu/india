@@ -1,0 +1,11 @@
+{
+ "overshoot": {
+  "n_events": 153.0,
+  "max_ratio": 0.04787029152581268,
+  "mean_ratio": 0.003866279747696622,
+  "share_over": 0.5032679738562091
+ },
+ "impact_250M_check": 0.0,
+ "fresh_bases": [],
+ "gross_diff_check": -0.9428272982590151
+}

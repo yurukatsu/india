@@ -1,0 +1,14 @@
+t028 decision: pooled 6-spec ML panel (family (b)), main metric at_excess_rs
+specs evaluated (order): t014, t021 -- EARLY STOP (two specs negative)
+(1) mean(D) = -0.5913 %/yr > 0: False
+(2) NW t(D, 6 lags) = -0.563 >= 1: False
+(3) sub-periods with D > 0 = 1/3 (2009-13 -0.8194, 2014-17 +0.5448, 2018-21 -1.4421) >= 2: False
+(4) specs with positive mean diff = 0/6 (t014 -0.7528, t021 -0.4297) >= 5: False
+(5) pooled liquidation-adjusted rs diff = -0.6494 >= 0: False (incomplete panel)
+guards: G1_ridge=True, G1_lgbm=True, G2_leak_runtime=True, G3_t014=True, G3_t021=True, G3_t019=True, G3_t016=True, G3_t018=True, G3_t017=True, G4_t014=True, G4_t021=True, G4_t019=True, G4_t016=True, G4_t018=True, G4_t017=True, G5_t014=True, G5_t021=True, G5_t019=True, G5_t016=True, G5_t018=True, G5_t017=True; runtime leak checks (7 caches) ok=True
+reported, not decisive:
+  t014 own diff (single parent): diff_rs=-0.7528 t=-0.638 wins=1
+  legacy pooled D: mean=-0.6272 t=-0.522 (2009_13 -0.5159, 2014_17 +0.0486, 2018_21 -1.4422)
+  legacy per spec: t014 -0.7865, t021 -0.4680
+  mechanism (t014): Jan turnover 0.2177 -> 0.0953 (drop 56.2%, >= 30%: True); Apr/Jul/Oct change sum +0.0222, Jan+Apr+Jul+Oct change sum -0.1002 (not absorbed: True); ok=True
+adopted=False

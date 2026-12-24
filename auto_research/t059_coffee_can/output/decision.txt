@@ -1,0 +1,16 @@
+net250: 3.7140
+net250_t032: 1.2397
+d1_vs_t032: False
+diff: 2.4742
+diff_t: 0.8803
+wins: 2.0000
+d2_robust: False
+robust_wins: 1
+robust_n: 2
+robust_mean: -0.5747
+d3_liq: True
+diff_liq: 2.3563
+d4_half_impact: True
+diff_half: 1.0073
+adopted_as: none
+adopted: False

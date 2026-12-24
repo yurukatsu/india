@@ -1,0 +1,140 @@
+{
+ "passed": true,
+ "source_hash": "eef85478",
+ "checks": {
+  "c_events": {
+   "review_rows": 1141,
+   "review_max_date": "2021-11-30",
+   "effective_rows": 39,
+   "effective_max_date": "2021-11-30",
+   "ok": true
+  },
+  "c_daily_max_date": {
+   "max": "2021-12-31",
+   "ok": true
+  },
+  "overlay_main": {
+   "n_changed": 442,
+   "n_applied": 442,
+   "same_cells": true,
+   "rows_sealed": true,
+   "dates_sealed": true,
+   "ok": true
+  },
+  "overlay_t5": {
+   "n_changed": 442,
+   "n_applied": 442,
+   "same_cells": true,
+   "rows_sealed": true,
+   "dates_sealed": true,
+   "ok": true
+  },
+  "overlay_coverage": {
+   "n_changed": 534,
+   "n_applied": 534,
+   "same_cells": true,
+   "rows_sealed": true,
+   "dates_sealed": true,
+   "ok": true
+  },
+  "overlay_additions": {
+   "n_changed": 39,
+   "n_applied": 39,
+   "same_cells": true,
+   "rows_sealed": true,
+   "dates_sealed": true,
+   "ok": true
+  },
+  "cache_not_mutated": {
+   "ok": true
+  },
+  "calendar": {
+   "months": 39,
+   "all_apply": true,
+   "T_le_d_t": true,
+   "ok": true
+  },
+  "audit_counts": {
+   "applied": 442,
+   "excl_missing": 4,
+   "excl_mismatch": 3
+  },
+  "held_sold_at_t": {
+   "t014_held_events": 35,
+   "ok": true
+  },
+  "a_exact_vs_common": {
+   "max_abs_diff": 0.0,
+   "worst_column": "port",
+   "same_columns": true,
+   "metrics_max_abs_diff": 0.0,
+   "ok": true
+  },
+  "a_saved_t014": {
+   "max_min_abs_rel_diff": 4.510227587961465e-06,
+   "worst_column": "liq_days",
+   "ok": true
+  },
+  "a_bm_ew_unchanged": {
+   "max_abs_diff": 0.0,
+   "ok": true
+  },
+  "panel_saved_reproduction": {
+   "t002": {
+    "max_min_abs_rel_diff": 4.10332838735083e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t004": {
+    "max_min_abs_rel_diff": 4.612012243241981e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t009": {
+    "max_min_abs_rel_diff": 4.346869002037012e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t016": {
+    "max_min_abs_rel_diff": 4.047038442454928e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t017": {
+    "max_min_abs_rel_diff": 3.5827195448299307e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t018": {
+    "max_min_abs_rel_diff": 4.1429466703562086e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t019": {
+    "max_min_abs_rel_diff": 3.961144540785289e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t021": {
+    "max_min_abs_rel_diff": 4.149888888988134e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t022": {
+    "max_min_abs_rel_diff": 4.120946009487833e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "i003": {
+    "max_min_abs_rel_diff": 4.238916959204264e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   },
+   "t020": {
+    "max_min_abs_rel_diff": 4.350499044953641e-06,
+    "worst_column": "liq_days",
+    "ok": true
+   }
+  }
+ }
+}

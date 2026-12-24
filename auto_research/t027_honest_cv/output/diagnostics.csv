@@ -1,0 +1,4 @@
+,dev_at_excess_rs,dev_at_excess_rs_t,dev_at_excess,dev_at_excess_t,dev_pretax_excess,dev_tax_drag_rs,dev_tax_drag,dev_at_excess_rs_liq,dev_turnover,dev_impact,dev_te,dev_ir_at,dev_n_hold,dev_ex_vs_ew,dev_at_excess_rs_2009_13,dev_at_excess_rs_2014_17,dev_at_excess_rs_2018_21,dev_diff_parent_rs,dev_diff_parent_rs_t,dev_sub_wins_rs,dev_diff_parent,dev_diff_parent_t,dev_sub_wins
+diag_a_ridge_only,5.3386,2.1847,6.5184,2.5697,8.1753,2.4876,1.3101,4.8423,0.8546,8.0119,9.0813,0.7207,53.2628,5.866,7.321,6.9556,1.2436,-0.827,-0.6657,0.0,-0.9393,-0.7225,0.0
+diag_b_lgbm_only,5.1747,2.4481,6.352,2.8458,7.9265,2.4095,1.2347,4.6957,0.833,8.3641,9.3538,0.6736,52.6218,5.6172,7.0851,7.0428,0.9188,-0.9909,-1.2611,0.0,-1.1056,-1.3788,0.0
+diag_c_top10,5.7044,2.4594,6.8463,2.8619,8.5266,2.4617,1.3222,5.1444,0.8779,8.4387,9.5957,0.7188,52.5128,6.2172,6.4581,7.1401,3.3265,-0.4612,-0.5023,1.0,-0.6114,-0.6451,1.0

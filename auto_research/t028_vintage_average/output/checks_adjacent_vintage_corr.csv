@@ -1,0 +1,4 @@
+,new_vintage_dec,new_vintage_mar_jun_sep,all
+ridge_t014,0.9405,0.959,0.9546
+ridge_t021,0.944,0.9591,0.9554
+lgbm_t014,0.8903,0.9192,0.9122

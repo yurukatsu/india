@@ -1,0 +1,13 @@
+c1_diff_vs_t031: False
+diff: -0.4217
+diff_t: -0.5138
+c2_sub_floor: True
+sub_2009_13: -0.3216
+sub_2014_17: 1.2667
+sub_2018_21: -2.2353
+c3_impact_ratio: True
+impact_ratio: 0.4691
+panel_wins: 3
+panel_mean: -0.3758
+panel_net250_wins: 9
+adopted: False

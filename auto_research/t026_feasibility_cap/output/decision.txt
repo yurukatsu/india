@@ -1,0 +1,14 @@
+PRIMARY (main metric = dev_at_excess_rs; both required)
+(1) vs t014: diff_rs=-0.9159 t=-1.299 wins=0/3 [need >0, >=1, >=2] ok=False
+(2) panel: wins=1/9 mean_diff_rs=-0.6023 [need >=7, >0] ok=False
+primary=False
+CAPACITY-LAYER FALLBACK (used only if primary fails)
+(i) t014 diff_rs=-0.9159 [>= -0.3] panel mean_diff_rs=-0.6023 [>= -0.3] ok=False
+(ii) impact-adjusted rs at $250M vs t014: diff=0.4500 t=0.487 [need >0, >=2.0] ok=False; panel improves=9/9 [need >=8] ok=False
+fallback=False (evaluated=True)
+GUARDS (output/guards.json)
+identity t014 max|dw|=0 panel bases saved=9/9 fresh=none pass=True
+LEGACY (reported, not used)
+legacy diff vs t014: -0.8261 (t=-1.210, wins=0); panel legacy mean=-0.5501
+adopted=False
+adopted_as=none

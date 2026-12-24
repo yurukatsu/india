@@ -1,0 +1,14 @@
+c1_parent: False
+diff: -0.3590
+diff_t: -0.7941
+wins: 0.0000
+c2_panel: False
+panel_wins: 1
+panel_mean: -0.2331
+c3_liq: False
+diff_liq: -0.3421
+c4_impact50: False
+diff_net50: -0.1477
+primary: False
+adopted_as: none
+adopted: False

@@ -1,0 +1,7 @@
+(1) parent: diff_rs=-0.1116 t=-0.504 wins=1 ok=False
+(2) panel: wins=0/9 mean_diff_rs=-0.1111 ok=False
+(3) liquidation-adjusted: diff=-0.1371 ok=False
+(4) impact at $50M: diff_net=-1.8038 ok=False
+break-even AUM: 0.0 MUSD
+legacy diff: -0.1250 (t=-0.662)
+adopted=False

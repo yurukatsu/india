@@ -1,0 +1,25 @@
+t025 decision (main metric: at_excess_rs, paired monthly diff vs saved t014; %/yr)
+guards: passed=True source_hash=eef85478
+    c_events: ok=True (review_rows=1141, review_max_date=2021-11-30, effective_rows=39, effective_max_date=2021-11-30)
+    c_daily_max_date: ok=True (max=2021-12-31)
+    overlay_main: ok=True (n_changed=442, n_applied=442, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_t5: ok=True (n_changed=442, n_applied=442, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_coverage: ok=True (n_changed=534, n_applied=534, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_additions: ok=True (n_changed=39, n_applied=39, same_cells=True, rows_sealed=True, dates_sealed=True)
+    cache_not_mutated: ok=True
+    calendar: ok=True (months=39, all_apply=True, T_le_d_t=True)
+    audit_counts: {'applied': 442, 'excl_missing': 4, 'excl_mismatch': 3}
+    held_sold_at_t: ok=True (t014_held_events=35)
+    a_exact_vs_common: ok=True (max_abs_diff=0.0, worst_column=port, same_columns=True, metrics_max_abs_diff=0.0)
+    a_saved_t014: ok=True (max_min_abs_rel_diff=4.510227587961465e-06, worst_column=liq_days)
+    a_bm_ew_unchanged: ok=True (max_abs_diff=0.0)
+    panel_saved_reproduction: ok=11/11 (worst=4.61e-06)
+(1) parent: diff_rs=+0.1092 t=1.223 wins=2/3 ok=True
+    sub-periods: 2009_13=+0.2131 2014_17=-0.0244 2018_21=+0.1129
+(2) panel: wins=9/9 (no affected event: 0) mean_diff_rs=+0.1184 ok=True
+    diff_rs(n events): t002=+0.0841(36) t004=+0.1572(33) t009=+0.0808(30) t016=+0.0734(34) t017=+0.1484(32) t018=+0.1362(37) t019=+0.1347(37) t021=+0.1411(35) t022=+0.1100(33)
+(3) artefact: weighted avoided excess=+0.027823 (34 events) ok=True
+(4) liquidity at $50M: diff_rs - extra impact = +0.1092 - 0.2167 = -0.1075 ok=False
+    report at $250M (not used): +0.1092 - 0.3887 = -0.2795
+legacy diff (not used): +0.1122 (t=1.073, wins=2/3)
+adopted=False

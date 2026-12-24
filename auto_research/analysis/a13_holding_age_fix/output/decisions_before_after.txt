@@ -1,0 +1,1318 @@
+===== t023
+--- 前
+wins=5/9 mean_diff=0.1361 adopted=False
+--- 後
+(1) t014: diff=+0.0294 t=0.105 wins=1/3 ok=False
+(2) panel: wins=7/9 mean_diff=+0.2596 ok=True
+adopted=False
+
+===== t024
+--- 前
+(1) parent: diff_rs=-0.0904 t=-0.481 wins=1 ok=False
+(2) panel: wins=0/9 mean_diff_rs=-0.1111 ok=False
+(3) liquidation-adjusted: diff=-0.1078 ok=False
+(4) impact at $50M: diff_net=-1.5687 ok=False
+break-even AUM: 0.0 MUSD
+legacy diff: -0.1035 (t=-0.702)
+adopted=False
+--- 後
+(1) parent: diff_rs=-0.1116 t=-0.504 wins=1 ok=False
+(2) panel: wins=0/9 mean_diff_rs=-0.1111 ok=False
+(3) liquidation-adjusted: diff=-0.1371 ok=False
+(4) impact at $50M: diff_net=-1.8038 ok=False
+break-even AUM: 0.0 MUSD
+legacy diff: -0.1250 (t=-0.662)
+adopted=False
+
+===== t025
+--- 前
+t025 decision (main metric: at_excess_rs, paired monthly diff vs saved t014; %/yr)
+guards: passed=True source_hash=eef85478
+    c_events: ok=True (review_rows=1141, review_max_date=2021-11-30, effective_rows=39, effective_max_date=2021-11-30)
+    c_daily_max_date: ok=True (max=2021-12-31)
+    overlay_main: ok=True (n_changed=442, n_applied=442, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_t5: ok=True (n_changed=442, n_applied=442, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_coverage: ok=True (n_changed=534, n_applied=534, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_additions: ok=True (n_changed=42, n_applied=42, same_cells=True, rows_sealed=True, dates_sealed=True)
+    cache_not_mutated: ok=True
+    calendar: ok=True (months=39, all_apply=True, T_le_d_t=True)
+    audit_counts: {'applied': 442, 'excl_missing': 4, 'excl_mismatch': 3}
+    held_sold_at_t: ok=True (t014_held_events=37)
+    a_exact_vs_common: ok=True (max_abs_diff=0.0, worst_column=port, same_columns=True, metrics_max_abs_diff=0.0)
+    a_saved_t014: ok=True (max_min_abs_rel_diff=4.900754388481445e-06, worst_column=liq_days)
+    a_bm_ew_unchanged: ok=True (max_abs_diff=0.0)
+    panel_saved_reproduction: ok=11/11 (worst=4.67e-06)
+(1) parent: diff_rs=+0.0966 t=1.515 wins=2/3 ok=True
+    sub-periods: 2009_13=+0.1348 2014_17=-0.0509 2018_21=+0.1963
+(2) panel: wins=9/9 (no affected event: 0) mean_diff_rs=+0.1280 ok=True
+    diff_rs(n events): t002=+0.0841(36) t004=+0.1572(33) t009=+0.0944(31) t016=+0.1560(33) t017=+0.1864(35) t018=+0.1279(35) t019=+0.1569(41) t021=+0.1122(35) t022=+0.0764(35)
+(3) artefact: weighted avoided excess=+0.030332 (35 events) ok=True
+(4) liquidity at $50M: diff_rs - extra impact = +0.0966 - 0.1304 = -0.0338 ok=False
+    report at $250M (not used): +0.0966 - 0.2291 = -0.1326
+legacy diff (not used): +0.0955 (t=1.368, wins=2/3)
+adopted=False
+--- 後
+t025 decision (main metric: at_excess_rs, paired monthly diff vs saved t014; %/yr)
+guards: passed=True source_hash=eef85478
+    c_events: ok=True (review_rows=1141, review_max_date=2021-11-30, effective_rows=39, effective_max_date=2021-11-30)
+    c_daily_max_date: ok=True (max=2021-12-31)
+    overlay_main: ok=True (n_changed=442, n_applied=442, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_t5: ok=True (n_changed=442, n_applied=442, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_coverage: ok=True (n_changed=534, n_applied=534, same_cells=True, rows_sealed=True, dates_sealed=True)
+    overlay_additions: ok=True (n_changed=39, n_applied=39, same_cells=True, rows_sealed=True, dates_sealed=True)
+    cache_not_mutated: ok=True
+    calendar: ok=True (months=39, all_apply=True, T_le_d_t=True)
+    audit_counts: {'applied': 442, 'excl_missing': 4, 'excl_mismatch': 3}
+    held_sold_at_t: ok=True (t014_held_events=35)
+    a_exact_vs_common: ok=True (max_abs_diff=0.0, worst_column=port, same_columns=True, metrics_max_abs_diff=0.0)
+    a_saved_t014: ok=True (max_min_abs_rel_diff=4.510227587961465e-06, worst_column=liq_days)
+    a_bm_ew_unchanged: ok=True (max_abs_diff=0.0)
+    panel_saved_reproduction: ok=11/11 (worst=4.61e-06)
+(1) parent: diff_rs=+0.1092 t=1.223 wins=2/3 ok=True
+    sub-periods: 2009_13=+0.2131 2014_17=-0.0244 2018_21=+0.1129
+(2) panel: wins=9/9 (no affected event: 0) mean_diff_rs=+0.1184 ok=True
+    diff_rs(n events): t002=+0.0841(36) t004=+0.1572(33) t009=+0.0808(30) t016=+0.0734(34) t017=+0.1484(32) t018=+0.1362(37) t019=+0.1347(37) t021=+0.1411(35) t022=+0.1100(33)
+(3) artefact: weighted avoided excess=+0.027823 (34 events) ok=True
+(4) liquidity at $50M: diff_rs - extra impact = +0.1092 - 0.2167 = -0.1075 ok=False
+    report at $250M (not used): +0.1092 - 0.3887 = -0.2795
+legacy diff (not used): +0.1122 (t=1.073, wins=2/3)
+adopted=False
+
+===== t026
+--- 前
+PRIMARY (main metric = dev_at_excess_rs; both required)
+(1) vs t014: diff_rs=-0.3056 t=-0.524 wins=2/3 [need >0, >=1, >=2] ok=False
+(2) panel: wins=3/9 mean_diff_rs=-0.4946 [need >=7, >0] ok=False
+primary=False
+CAPACITY-LAYER FALLBACK (used only if primary fails)
+(i) t014 diff_rs=-0.3056 [>= -0.3] panel mean_diff_rs=-0.4946 [>= -0.3] ok=False
+(ii) impact-adjusted rs at $250M vs t014: diff=0.8843 t=1.291 [need >0, >=2.0] ok=False; panel improves=9/9 [need >=8] ok=False
+fallback=False (evaluated=True)
+GUARDS (output/guards.json)
+identity t014 max|dw|=0 panel bases saved=9/9 fresh=none pass=True
+LEGACY (reported, not used)
+legacy diff vs t014: -0.2205 (t=-0.394, wins=2); panel legacy mean=-0.4364
+adopted=False
+adopted_as=none
+--- 後
+PRIMARY (main metric = dev_at_excess_rs; both required)
+(1) vs t014: diff_rs=-0.9159 t=-1.299 wins=0/3 [need >0, >=1, >=2] ok=False
+(2) panel: wins=1/9 mean_diff_rs=-0.6023 [need >=7, >0] ok=False
+primary=False
+CAPACITY-LAYER FALLBACK (used only if primary fails)
+(i) t014 diff_rs=-0.9159 [>= -0.3] panel mean_diff_rs=-0.6023 [>= -0.3] ok=False
+(ii) impact-adjusted rs at $250M vs t014: diff=0.4500 t=0.487 [need >0, >=2.0] ok=False; panel improves=9/9 [need >=8] ok=False
+fallback=False (evaluated=True)
+GUARDS (output/guards.json)
+identity t014 max|dw|=0 panel bases saved=9/9 fresh=none pass=True
+LEGACY (reported, not used)
+legacy diff vs t014: -0.8261 (t=-1.210, wins=0); panel legacy mean=-0.5501
+adopted=False
+adopted_as=none
+
+===== t027
+--- 前
+t027 honest_cv: family (b), pooled ML panel, at_excess_rs (reset ledger)
+specs evaluated (2/6): t014, t021
+early stop: triggered after t021 (two negative specs)
+per spec (honest - saved main):
+  t014: diff_rs=-1.3063 t=-0.936 wins=1 liq_diff_rs=-1.4530 | legacy diff=-1.5489 t=-1.070
+  t021: diff_rs=-1.1173 t=-0.766 wins=1 liq_diff_rs=-1.2229 | legacy diff=-1.2592 t=-0.849
+(1) mean(D)=-1.2118 %/yr (> 0): FAIL
+(2) NW t(D)=-0.920 (>= 1): FAIL
+(3) D by sub-period: 2009_13=-2.7311, 2014_17=-1.9602, 2018_21=+1.4357; wins=1 (>= 2): FAIL
+(4) specs with positive diff: 0/2 (>= 5 of 6): FAIL
+(5) pooled liquidation-adjusted rs diff=-1.3380 (>= 0): FAIL
+guards (guards.json): G1=pass, G2=pass, G3=pass, G4=pass, G5=pass, G6=pass, G7=pass
+G6 per LightGBM spec (400 trees == original cache): t014=pass
+reported, not required:
+  t014 single-parent rs diff=-1.3063 t=-0.936 wins=1
+  t014 single-parent legacy diff=-1.5489 t=-1.070 wins=1
+  pooled legacy D: mean=-1.4040 t=-1.037 subs=2009_13=-3.7697, 2014_17=-1.2869, 2018_21=+1.4360
+adopted=False
+--- 後
+t027 honest_cv: family (b), pooled ML panel, at_excess_rs (reset ledger)
+specs evaluated (3/6): t014, t021, t019
+early stop: triggered after t019 (two negative specs)
+per spec (honest - saved main):
+  t014: diff_rs=-1.0851 t=-0.819 wins=1 liq_diff_rs=-1.2014 | legacy diff=-1.2218 t=-0.884
+  t021: diff_rs=+0.2381 t=0.160 wins=1 liq_diff_rs=+0.1105 | legacy diff=+0.0243 t=0.016
+  t019: diff_rs=-0.4169 t=-0.252 wins=1 liq_diff_rs=-0.4962 | legacy diff=-0.4546 t=-0.269
+(1) mean(D)=-0.4213 %/yr (> 0): FAIL
+(2) NW t(D)=-0.324 (>= 1): FAIL
+(3) D by sub-period: 2009_13=-1.5629, 2014_17=-1.4426, 2018_21=+2.0271; wins=1 (>= 2): FAIL
+(4) specs with positive diff: 1/3 (>= 5 of 6): FAIL
+(5) pooled liquidation-adjusted rs diff=-0.5290 (>= 0): FAIL
+guards (guards.json): G1=pass, G2=pass, G3=pass, G4=pass, G5=pass, G6=pass, G7=pass
+G6 per LightGBM spec (400 trees == original cache): t014=pass, t019=pass
+reported, not required:
+  t014 single-parent rs diff=-1.0851 t=-0.819 wins=1
+  t014 single-parent legacy diff=-1.2218 t=-0.884 wins=1
+  pooled legacy D: mean=-0.5507 t=-0.406 subs=2009_13=-2.0884, 2014_17=-1.2072, 2018_21=+2.0279
+adopted=False
+
+===== t028
+--- 前
+t028 decision: pooled 6-spec ML panel (family (b)), main metric at_excess_rs
+specs evaluated (order): t014, t021 -- EARLY STOP (two specs negative)
+(1) mean(D) = -1.3703 %/yr > 0: False
+(2) NW t(D, 6 lags) = -1.649 >= 1: False
+(3) sub-periods with D > 0 = 0/3 (2009-13 -1.6605, 2014-17 -0.1912, 2018-21 -2.1865) >= 2: False
+(4) specs with positive mean diff = 0/6 (t014 -0.4657, t021 -2.2748) >= 5: False
+(5) pooled liquidation-adjusted rs diff = -1.3760 >= 0: False (incomplete panel)
+guards: G1_ridge=True, G1_lgbm=True, G2_leak_runtime=True, G3_t014=True, G3_t021=True, G3_t019=True, G3_t016=True, G3_t018=True, G3_t017=True, G4_t014=True, G4_t021=True, G4_t019=True, G4_t016=True, G4_t018=True, G4_t017=True, G5_t014=True, G5_t021=True, G5_t019=True, G5_t016=True, G5_t018=True, G5_t017=True; runtime leak checks (7 caches) ok=True
+reported, not decisive:
+  t014 own diff (single parent): diff_rs=-0.4657 t=-0.509 wins=0
+  legacy pooled D: mean=-1.3357 t=-1.382 (2009_13 -1.4141, 2014_17 -0.3864, 2018_21 -2.1869)
+  legacy per spec: t014 -0.4833, t021 -2.1881
+  mechanism (t014): Jan turnover 0.2063 -> 0.0656 (drop 68.2%, >= 30%: True); Apr/Jul/Oct change sum +0.0424, Jan+Apr+Jul+Oct change sum -0.0983 (not absorbed: True); ok=True
+adopted=False
+--- 後
+t028 decision: pooled 6-spec ML panel (family (b)), main metric at_excess_rs
+specs evaluated (order): t014, t021 -- EARLY STOP (two specs negative)
+(1) mean(D) = -0.5913 %/yr > 0: False
+(2) NW t(D, 6 lags) = -0.563 >= 1: False
+(3) sub-periods with D > 0 = 1/3 (2009-13 -0.8194, 2014-17 +0.5448, 2018-21 -1.4421) >= 2: False
+(4) specs with positive mean diff = 0/6 (t014 -0.7528, t021 -0.4297) >= 5: False
+(5) pooled liquidation-adjusted rs diff = -0.6494 >= 0: False (incomplete panel)
+guards: G1_ridge=True, G1_lgbm=True, G2_leak_runtime=True, G3_t014=True, G3_t021=True, G3_t019=True, G3_t016=True, G3_t018=True, G3_t017=True, G4_t014=True, G4_t021=True, G4_t019=True, G4_t016=True, G4_t018=True, G4_t017=True, G5_t014=True, G5_t021=True, G5_t019=True, G5_t016=True, G5_t018=True, G5_t017=True; runtime leak checks (7 caches) ok=True
+reported, not decisive:
+  t014 own diff (single parent): diff_rs=-0.7528 t=-0.638 wins=1
+  legacy pooled D: mean=-0.6272 t=-0.522 (2009_13 -0.5159, 2014_17 +0.0486, 2018_21 -1.4422)
+  legacy per spec: t014 -0.7865, t021 -0.4680
+  mechanism (t014): Jan turnover 0.2177 -> 0.0953 (drop 56.2%, >= 30%: True); Apr/Jul/Oct change sum +0.0222, Jan+Apr+Jul+Oct change sum -0.1002 (not absorbed: True); ok=True
+adopted=False
+
+===== t029
+--- 前
+t029 band credibility (family (c); decision variable = wide band credible)
+guards:
+  rebuild_t002_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t004_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t009_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t016_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t017_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t018_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t019_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t021_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t022_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t014_vs_saved: max|dw|=0 ok=True (hard)
+  t014_wide_vs_t020_saved: max|dw|=0 ok=True (hard)
+  path_const_0.90_0.7_vs_hysteresis: max|dw|=0 ok=True (hard)
+  path_const_0.80_0.5_vs_hysteresis: max|dw|=0 ok=True (hard)
+  reproduce_saved_monthly_t002: gap_rs=4.95e-08 gap_old=5e-08 ok=True
+  reproduce_saved_monthly_t004: gap_rs=4.97e-08 gap_old=4.88e-08 ok=True
+  reproduce_saved_monthly_t009: gap_rs=5e-08 gap_old=5e-08 ok=True
+  reproduce_saved_monthly_t016: gap_rs=3.37e-07 gap_old=3.37e-07 ok=True
+  reproduce_saved_monthly_t017: gap_rs=4.16e-07 gap_old=4.16e-07 ok=True
+  reproduce_saved_monthly_t018: gap_rs=2.12e-07 gap_old=2.12e-07 ok=True
+  reproduce_saved_monthly_t019: gap_rs=3.57e-07 gap_old=3.57e-07 ok=True
+  reproduce_saved_monthly_t021: gap_rs=4.92e-07 gap_old=4.92e-07 ok=True
+  reproduce_saved_monthly_t022: gap_rs=3.89e-07 gap_old=3.89e-07 ok=True
+  reproduce_saved_monthly_t014: gap_rs=1.68e-07 gap_old=1.68e-07 ok=True
+  main_path_equals_t014_through_2010_12: ok=True
+  selection_windows_start_2009_01: ok=True
+(a) part A: mean diff_rs=-0.2990 wins=3/9 (need mean>0 and wins>=6) pass=False
+(b) 9-score mean diff_rs by sub-period: 2009_13=-1.1366 2014_17=+1.4055 2018_21=-0.9566 positive=1/3 (need >=2) pass=False
+(c) part B: exit<=0.6 in 11/11 December selections (need >=8) pass=True
+    December selections (year: (enter, exit)): 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.95,0.4), 2013:(0.95,0.6), 2014:(0.95,0.6), 2015:(0.95,0.5), 2016:(0.95,0.6), 2017:(0.85,0.6), 2018:(0.85,0.6), 2019:(0.95,0.6), 2020:(0.85,0.6)
+(d) mechanical: mean tax_rs cut=+0.7249 (need >=0.3); impact ratio<=0.75 in 9/9 (need >=8) pass=True
+wide band credible (adopted)=False
+reported only (not decided; the yearly re-selection procedure itself is not adopted):
+  WF path: dev_at_excess_rs=4.0640 (t=1.692) dev_at_excess=5.2705
+  WF path vs t014 (rs): diff=-2.3743 t=-2.009 wins=1
+  WF path vs t014 (legacy): diff=-2.4718 t=-2.047 wins=1
+  t014 pair (wide - t014, not counted): diff_rs=+0.4137 t=0.305 wins=2
+diagnostics (not used):
+  (1) in-sample pooled plateau choice (2009-01..2021-12): (0.85,0.6) plateau=6.0864; Dec-2021 selection (2009-01..2021-11): (0.85,0.6)
+  (2) t014-only pool selections: 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.95,0.4), 2013:(0.90,0.4), 2014:(0.80,0.5), 2015:(0.95,0.4), 2016:(0.80,0.5), 2017:(0.80,0.5), 2018:(0.80,0.5), 2019:(0.95,0.4), 2020:(0.95,0.4)
+  (3) legacy-ledger selections: 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.95,0.4), 2013:(0.95,0.6), 2014:(0.95,0.6), 2015:(0.95,0.6), 2016:(0.95,0.6), 2017:(0.85,0.6), 2018:(0.85,0.6), 2019:(0.85,0.6), 2020:(0.85,0.6)
+--- 後
+t029 band credibility (family (c); decision variable = wide band credible)
+guards:
+  rebuild_t002_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t004_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t009_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t016_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t017_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t018_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t019_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t021_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t022_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t014_vs_saved: max|dw|=0 ok=True (hard)
+  t014_wide_vs_t020_saved: max|dw|=0 ok=True (hard)
+  path_const_0.90_0.7_vs_hysteresis: max|dw|=0 ok=True (hard)
+  path_const_0.80_0.5_vs_hysteresis: max|dw|=0 ok=True (hard)
+  reproduce_saved_monthly_t002: gap_rs=4.95e-08 gap_old=5e-08 ok=True
+  reproduce_saved_monthly_t004: gap_rs=4.97e-08 gap_old=4.88e-08 ok=True
+  reproduce_saved_monthly_t009: gap_rs=4.93e-08 gap_old=4.95e-08 ok=True
+  reproduce_saved_monthly_t016: gap_rs=4.97e-08 gap_old=4.91e-08 ok=True
+  reproduce_saved_monthly_t017: gap_rs=3.12e-07 gap_old=3.12e-07 ok=True
+  reproduce_saved_monthly_t018: gap_rs=1.95e-07 gap_old=1.95e-07 ok=True
+  reproduce_saved_monthly_t019: gap_rs=4.85e-07 gap_old=4.85e-07 ok=True
+  reproduce_saved_monthly_t021: gap_rs=4.95e-07 gap_old=4.95e-07 ok=True
+  reproduce_saved_monthly_t022: gap_rs=3.12e-07 gap_old=3.12e-07 ok=True
+  reproduce_saved_monthly_t014: gap_rs=3.28e-07 gap_old=3.28e-07 ok=True
+  main_path_equals_t014_through_2010_12: ok=True
+  selection_windows_start_2009_01: ok=True
+(a) part A: mean diff_rs=-0.0422 wins=5/9 (need mean>0 and wins>=6) pass=False
+(b) 9-score mean diff_rs by sub-period: 2009_13=-1.7237 2014_17=+1.9552 2018_21=+0.0624 positive=2/3 (need >=2) pass=True
+(c) part B: exit<=0.6 in 11/11 December selections (need >=8) pass=True
+    December selections (year: (enter, exit)): 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.95,0.4), 2013:(0.90,0.6), 2014:(0.95,0.4), 2015:(0.95,0.4), 2016:(0.95,0.5), 2017:(0.85,0.5), 2018:(0.85,0.5), 2019:(0.95,0.5), 2020:(0.85,0.6)
+(d) mechanical: mean tax_rs cut=+0.7411 (need >=0.3); impact ratio<=0.75 in 9/9 (need >=8) pass=True
+wide band credible (adopted)=False
+reported only (not decided; the yearly re-selection procedure itself is not adopted):
+  WF path: dev_at_excess_rs=4.7155 (t=2.176) dev_at_excess=5.9635
+  WF path vs t014 (rs): diff=-1.4501 t=-1.343 wins=1
+  WF path vs t014 (legacy): diff=-1.4941 t=-1.397 wins=1
+  t014 pair (wide - t014, not counted): diff_rs=+0.5012 t=0.399 wins=1
+diagnostics (not used):
+  (1) in-sample pooled plateau choice (2009-01..2021-12): (0.80,0.6) plateau=5.6285; Dec-2021 selection (2009-01..2021-11): (0.80,0.6)
+  (2) t014-only pool selections: 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.90,0.4), 2013:(0.90,0.6), 2014:(0.75,0.5), 2015:(0.75,0.5), 2016:(0.75,0.5), 2017:(0.75,0.5), 2018:(0.75,0.5), 2019:(0.75,0.5), 2020:(0.75,0.5)
+  (3) legacy-ledger selections: 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.85,0.7), 2013:(0.90,0.7), 2014:(0.85,0.6), 2015:(0.95,0.5), 2016:(0.95,0.5), 2017:(0.85,0.6), 2018:(0.85,0.6), 2019:(0.85,0.6), 2020:(0.85,0.6)
+
+===== t031
+--- 前
+c1_parent: True
+diff: 0.5230
+diff_t: 1.4087
+wins: 3.0000
+c2_panel: True
+panel_wins: 7
+panel_mean: 0.2834
+c3_liq: True
+diff_liq: 0.4777
+c4_impact50: True
+diff_net50: 0.6128
+primary: True
+adopted_as: main
+adopted: True
+--- 後
+c1_parent: False
+diff: 0.2599
+diff_t: 0.8331
+wins: 2.0000
+c2_panel: True
+panel_wins: 8
+panel_mean: 0.3866
+c3_liq: True
+diff_liq: 0.1955
+c4_impact50: True
+diff_net50: 0.4796
+primary: False
+adopted_as: none
+adopted: False
+
+===== t032
+--- 前
+c1_parent: False
+diff: -0.2110
+diff_t: -0.2789
+wins: 1.0000
+c2_panel: False
+panel_wins: 5
+panel_mean: -0.1315
+c3_liq: False
+diff_liq: -0.2785
+c4_impact50: True
+diff_net50: 2.8643
+primary: False
+f1_floor: True
+f2_net250: True
+diff_net250: 4.9781
+diff_net250_t: 5.2172
+panel_net250_wins: 9
+adopted_as: capacity_layer
+adopted: True
+--- 後
+c1_parent: False
+diff: -0.1210
+diff_t: -0.1691
+wins: 1.0000
+c2_panel: False
+panel_wins: 4
+panel_mean: -0.0699
+c3_liq: False
+diff_liq: -0.1921
+c4_impact50: True
+diff_net50: 3.3168
+primary: False
+f1_floor: True
+f2_net250: True
+diff_net250: 5.6022
+diff_net250_t: 6.5003
+panel_net250_wins: 9
+adopted_as: capacity_layer
+adopted: True
+
+===== t033
+--- 前
+c1_diff_vs_t031: False
+diff: -0.7428
+diff_t: -0.9267
+c2_sub_floor: False
+sub_2009_13: -0.0208
+sub_2014_17: -0.8611
+sub_2018_21: -1.5269
+c3_impact_ratio: True
+impact_ratio: 0.4821
+panel_wins: 3
+panel_mean: -0.3340
+panel_net250_wins: 9
+adopted: False
+--- 後
+c1_diff_vs_t031: False
+diff: -0.4217
+diff_t: -0.5138
+c2_sub_floor: True
+sub_2009_13: -0.3216
+sub_2014_17: 1.2667
+sub_2018_21: -2.2353
+c3_impact_ratio: True
+impact_ratio: 0.4691
+panel_wins: 3
+panel_mean: -0.3758
+panel_net250_wins: 9
+adopted: False
+
+===== t034
+--- 前
+c1_parent: False
+diff: -0.2926
+diff_t: -1.1696
+wins: 1.0000
+c2_panel: False
+panel_wins: 2
+panel_mean: -0.1579
+c3_liq: False
+diff_liq: -0.2864
+diff_net50: -0.5406
+primary: False
+adopted_as: none
+adopted: False
+c4_impact_ratio: True
+impact_ratio: 1.0624
+--- 後
+c1_parent: False
+diff: -0.2255
+diff_t: -0.9235
+wins: 0.0000
+c2_panel: False
+panel_wins: 3
+panel_mean: -0.0779
+c3_liq: False
+diff_liq: -0.2169
+diff_net50: -0.4525
+primary: False
+adopted_as: none
+adopted: False
+c4_impact_ratio: True
+impact_ratio: 1.0562
+
+===== t035
+--- 前
+c1_parent: False
+diff: -0.6705
+diff_t: -0.7623
+wins: 1.0000
+c2_panel: False
+panel_wins: 4
+panel_mean: -0.0239
+c3_liq: False
+diff_liq: -0.6984
+c4_impact50: False
+diff_net50: -1.4990
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.5779
+diff_t: -0.6804
+wins: 1.0000
+c2_panel: False
+panel_wins: 4
+panel_mean: -0.1578
+c3_liq: False
+diff_liq: -0.5729
+c4_impact50: False
+diff_net50: -1.0585
+primary: False
+adopted_as: none
+adopted: False
+
+===== t036
+--- 前
+c1_parent: False
+diff: -0.9989
+diff_t: -0.9656
+wins: 1.0000
+c2_panel: False
+panel_wins: 1
+panel_mean: -0.8366
+c3_liq: False
+diff_liq: -1.0007
+c4_impact50: True
+diff_net50: 0.9127
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.5154
+diff_t: -0.4823
+wins: 0.0000
+c2_panel: False
+panel_wins: 2
+panel_mean: -0.4909
+c3_liq: False
+diff_liq: -0.5344
+c4_impact50: True
+diff_net50: 1.6153
+primary: False
+adopted_as: none
+adopted: False
+
+===== t037
+--- 前
+c1_parent: False
+diff: -0.3517
+diff_t: -0.4377
+wins: 1.0000
+c2_panel: False
+panel_wins: 3
+panel_mean: -0.1573
+c3_liq: False
+diff_liq: -0.3796
+c4_impact50: False
+diff_net50: -0.9022
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.4731
+diff_t: -0.5004
+wins: 1.0000
+c2_panel: False
+panel_wins: 5
+panel_mean: -0.0032
+c3_liq: False
+diff_liq: -0.5248
+c4_impact50: False
+diff_net50: -0.7832
+primary: False
+adopted_as: none
+adopted: False
+
+===== t038
+--- 前
+c1_parent: False
+diff: -1.4405
+diff_t: -1.4798
+wins: 1.0000
+c3_liq: False
+diff_liq: -1.4587
+c4_impact50: False
+diff_net50: -2.1348
+c5_blend: False
+blend_diff: -1.1447
+blend_diff_t: -1.8111
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -1.1679
+diff_t: -1.1264
+wins: 1.0000
+c3_liq: False
+diff_liq: -1.1805
+c4_impact50: False
+diff_net50: -1.4026
+c5_blend: False
+blend_diff: -0.7060
+blend_diff_t: -1.0418
+primary: False
+adopted_as: none
+adopted: False
+
+===== t039
+--- 前
+c1_parent: False
+diff: -3.7536
+diff_t: -0.9277
+wins: 1.0000
+c3_liq: False
+diff_liq: -3.8283
+c4_impact50: False
+diff_net50: -7.2883
+c5_blend: False
+blend_diff: -0.7488
+blend_diff_t: -0.5092
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -3.4809
+diff_t: -0.8653
+wins: 1.0000
+c3_liq: False
+diff_liq: -3.5502
+c4_impact50: False
+diff_net50: -6.5561
+c5_blend: False
+blend_diff: -0.2308
+blend_diff_t: -0.1360
+primary: False
+adopted_as: none
+adopted: False
+
+===== t040
+--- 前
+c1_parent: False
+diff: 0.0000
+diff_t: nan
+wins: 0.0000
+c2_panel: False
+panel_wins: 5
+panel_mean: 0.0091
+c3_liq: True
+diff_liq: 0.0000
+c4_impact50: True
+diff_net50: 0.0000
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.0000
+diff_t: nan
+wins: 0.0000
+c2_panel: False
+panel_wins: 3
+panel_mean: -0.0224
+c3_liq: True
+diff_liq: 0.0000
+c4_impact50: True
+diff_net50: 0.0000
+primary: False
+adopted_as: none
+adopted: False
+
+===== t041
+--- 前
+c1_parent: False
+diff: 0.1653
+diff_t: 0.3981
+wins: 1.0000
+c2_panel: False
+panel_wins: 3
+panel_mean: -0.0631
+c3_liq: True
+diff_liq: 0.1861
+c4_impact50: True
+diff_net50: 0.4182
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.1488
+diff_t: 0.4332
+wins: 2.0000
+c2_panel: True
+panel_wins: 7
+panel_mean: 0.1126
+c3_liq: True
+diff_liq: 0.1283
+c4_impact50: True
+diff_net50: 0.6063
+primary: False
+adopted_as: none
+adopted: False
+
+===== t042
+--- 前
+c1_parent: True
+diff: 0.4637
+diff_t: 1.2833
+wins: 3.0000
+c2_panel: False
+panel_wins: 3
+panel_mean: -0.1208
+c3_liq: True
+diff_liq: 0.4609
+c4_impact50: True
+diff_net50: 0.3365
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.1221
+diff_t: -0.2792
+wins: 2.0000
+c2_panel: False
+panel_wins: 2
+panel_mean: -0.0954
+c3_liq: False
+diff_liq: -0.1103
+c4_impact50: False
+diff_net50: -0.0180
+primary: False
+adopted_as: none
+adopted: False
+
+===== t043
+--- 前
+c1_parent: False
+diff: -2.7986
+diff_t: -1.7999
+wins: 0.0000
+c2_panel: False
+panel_wins: 0
+panel_mean: -2.5366
+c3_liq: False
+diff_liq: -3.0789
+c4_impact50: True
+diff_net50: 1.5416
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -2.2407
+diff_t: -1.3321
+wins: 0.0000
+c2_panel: False
+panel_wins: 0
+panel_mean: -2.1560
+c3_liq: False
+diff_liq: -2.5119
+c4_impact50: True
+diff_net50: 2.4487
+primary: False
+adopted_as: none
+adopted: False
+
+===== t044
+--- 前
+c1_parent: True
+diff: 0.5112
+diff_t: 1.0413
+wins: 3.0000
+c2_panel: False
+panel_wins: 4
+panel_mean: -0.1276
+c3_liq: True
+diff_liq: 0.4953
+c4_impact50: True
+diff_net50: 0.4912
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.3590
+diff_t: -0.7941
+wins: 0.0000
+c2_panel: False
+panel_wins: 1
+panel_mean: -0.2331
+c3_liq: False
+diff_liq: -0.3421
+c4_impact50: False
+diff_net50: -0.1477
+primary: False
+adopted_as: none
+adopted: False
+
+===== t045
+--- 前
+c1_parent: False
+diff: -1.4756
+diff_t: -1.6940
+wins: 0.0000
+c3_liq: False
+diff_liq: -1.5348
+c4_impact50: False
+diff_net50: -1.7246
+c5_blend: False
+blend_diff: -0.7334
+blend_diff_t: -0.9855
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -1.2029
+diff_t: -1.5348
+wins: 0.0000
+c3_liq: False
+diff_liq: -1.2567
+c4_impact50: False
+diff_net50: -0.9925
+c5_blend: False
+blend_diff: -0.1212
+blend_diff_t: -0.2139
+primary: False
+adopted_as: none
+adopted: False
+
+===== t046
+--- 前
+c1_parent: False
+diff: -0.8910
+diff_t: -1.5405
+wins: 1.0000
+c3_liq: False
+diff_liq: -0.9536
+c4_impact50: False
+diff_net50: -1.0852
+c5_blend: False
+blend_diff: -1.1537
+blend_diff_t: -1.9259
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.2169
+diff_t: 0.4272
+wins: 3.0000
+c3_liq: True
+diff_liq: 0.2206
+c4_impact50: True
+diff_net50: 0.4651
+c5_blend: False
+blend_diff: -0.4788
+blend_diff_t: -1.2061
+primary: False
+adopted_as: none
+adopted: False
+
+===== t047
+--- 前
+c1_parent: False
+diff: -0.1786
+diff_t: -0.6969
+wins: 1.0000
+c2_panel: False
+panel_wins: 4
+panel_mean: -0.0063
+c3_liq: False
+diff_liq: -0.1751
+c4_impact50: False
+diff_net50: -0.2362
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.0444
+diff_t: 0.1500
+wins: 2.0000
+c2_panel: False
+panel_wins: 6
+panel_mean: 0.0230
+c3_liq: True
+diff_liq: 0.0314
+c4_impact50: True
+diff_net50: 0.2445
+primary: False
+adopted_as: none
+adopted: False
+
+===== t048
+--- 前
+c1_parent: False
+diff: -0.6199
+diff_t: -0.4732
+wins: 1.0000
+c2_panel: False
+panel_wins: 1
+panel_mean: -0.5101
+c3_liq: False
+diff_liq: -0.8301
+c4_impact50: False
+diff_net50: -1.0140
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -1.4114
+diff_t: -1.0601
+wins: 1.0000
+c2_panel: False
+panel_wins: 3
+panel_mean: -0.1379
+c3_liq: False
+diff_liq: -1.5993
+c4_impact50: False
+diff_net50: -1.5157
+primary: False
+adopted_as: none
+adopted: False
+
+===== t049
+--- 前
+c1_parent: False
+diff: -1.1922
+diff_t: -1.1457
+wins: 1.0000
+c3_liq: False
+diff_liq: -1.1863
+c4_impact50: False
+diff_net50: -3.0329
+c5_blend: False
+blend_diff: -0.4839
+blend_diff_t: -0.6134
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.9535
+diff_t: -0.8854
+wins: 1.0000
+c3_liq: False
+diff_liq: -0.9618
+c4_impact50: False
+diff_net50: -2.4487
+c5_blend: False
+blend_diff: -0.5894
+blend_diff_t: -0.7547
+primary: False
+adopted_as: none
+adopted: False
+
+===== t050
+--- 前
+c1_parent: False
+diff: -0.7253
+diff_t: -0.8378
+wins: 1.0000
+c3_liq: False
+diff_liq: -0.7737
+c4_impact50: False
+diff_net50: -0.6821
+c5_blend: True
+blend_diff: 0.0850
+blend_diff_t: 0.1154
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.1443
+diff_t: 0.2166
+wins: 1.0000
+c3_liq: True
+diff_liq: 0.1570
+c4_impact50: True
+diff_net50: 0.5746
+c5_blend: False
+blend_diff: -0.2116
+blend_diff_t: -0.4636
+primary: False
+adopted_as: none
+adopted: False
+
+===== t051
+--- 前
+c1_parent: False
+diff: -0.7934
+diff_t: -1.3838
+wins: 1.0000
+c2_panel: False
+panel_wins: 0
+panel_mean: -0.8346
+c3_liq: False
+diff_liq: -0.7925
+c4_impact50: False
+diff_net50: -2.0986
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.8567
+diff_t: -1.2651
+wins: 1.0000
+c2_panel: False
+panel_wins: 0
+panel_mean: -0.7260
+c3_liq: False
+diff_liq: -0.8613
+c4_impact50: False
+diff_net50: -1.7992
+primary: False
+adopted_as: none
+adopted: False
+
+===== t052
+--- 前
+c1_parent: False
+diff: 0.0486
+diff_t: 0.1697
+wins: 1.0000
+c2_panel: False
+panel_wins: 4
+panel_mean: -0.0377
+c3_liq: True
+diff_liq: 0.0426
+c4_impact50: True
+diff_net50: 0.1470
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.1969
+diff_t: 0.5984
+wins: 2.0000
+c2_panel: False
+panel_wins: 3
+panel_mean: -0.1321
+c3_liq: True
+diff_liq: 0.2163
+c4_impact50: True
+diff_net50: 0.2134
+primary: False
+adopted_as: none
+adopted: False
+
+===== t053
+--- 前
+c1_parent: False
+diff: -1.5853
+diff_t: -1.0026
+wins: 1.0000
+c3_liq: False
+diff_liq: -1.6465
+c4_impact50: False
+diff_net50: -2.6559
+c5_blend: False
+blend_diff: -0.9476
+blend_diff_t: -1.0344
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -1.3126
+diff_t: -0.8650
+wins: 2.0000
+c3_liq: False
+diff_liq: -1.3683
+c4_impact50: False
+diff_net50: -1.9237
+c5_blend: False
+blend_diff: -0.8107
+blend_diff_t: -0.9113
+primary: False
+adopted_as: none
+adopted: False
+
+===== t054
+--- 前
+c1_parent: False
+diff: -0.6479
+diff_t: -0.8485
+wins: 0.0000
+c3_liq: False
+diff_liq: -0.6616
+c4_impact50: False
+diff_net50: -1.3928
+c5_blend: False
+blend_diff: -0.9515
+blend_diff_t: -1.7423
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.1100
+diff_t: -0.1386
+wins: 1.0000
+c3_liq: False
+diff_liq: -0.1241
+c4_impact50: False
+diff_net50: -0.4936
+c5_blend: True
+blend_diff: 0.3443
+blend_diff_t: 0.6161
+primary: False
+adopted_as: none
+adopted: False
+
+===== t055
+--- 前
+c1_parent: True
+diff: 0.5970
+diff_t: 1.0234
+wins: 3.0000
+c2_panel: True
+panel_wins: 8
+panel_mean: 0.5731
+c3_liq: True
+diff_liq: 0.5963
+c4_impact50: False
+diff_net50: -0.0735
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.5862
+diff_t: 0.8032
+wins: 3.0000
+c2_panel: False
+panel_wins: 6
+panel_mean: 0.3374
+c3_liq: True
+diff_liq: 0.5847
+c4_impact50: False
+diff_net50: -0.3011
+primary: False
+adopted_as: none
+adopted: False
+
+===== t056
+--- 前
+c1_parent: False
+diff: 0.2519
+diff_t: 0.5517
+wins: 3.0000
+c2_panel: True
+panel_wins: 8
+panel_mean: 0.2172
+c3_liq: True
+diff_liq: 0.2506
+c4_impact50: False
+diff_net50: -0.1199
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.1643
+diff_t: 0.3191
+wins: 3.0000
+c2_panel: True
+panel_wins: 9
+panel_mean: 0.3052
+c3_liq: True
+diff_liq: 0.1639
+c4_impact50: False
+diff_net50: -0.2659
+primary: False
+adopted_as: none
+adopted: False
+
+===== t057
+--- 前
+net250: 2.2789
+net250_t032: 1.6079
+d1_vs_t032: False
+diff: 0.6710
+diff_t: 0.3663
+wins: 2.0000
+d2_robust: True
+robust_wins: 7
+robust_n: 9
+robust_mean: 0.5633
+d3_liq: True
+diff_liq: 0.5640
+d4_half_impact: False
+diff_half: -1.2616
+adopted_as: none
+adopted: False
+--- 後
+net250: 2.3827
+net250_t032: 1.2397
+d1_vs_t032: False
+diff: 1.1430
+diff_t: 0.6088
+wins: 2.0000
+d2_robust: True
+robust_wins: 8
+robust_n: 9
+robust_mean: 0.9102
+d3_liq: True
+diff_liq: 1.0351
+d4_half_impact: False
+diff_half: -0.9332
+adopted_as: none
+adopted: False
+
+===== t058
+--- 前
+c1_parent: False
+diff: -2.8326
+diff_t: -1.9511
+wins: 0.0000
+c2_panel: False
+panel_wins: 0
+panel_mean: -2.8815
+c3_liq: False
+diff_liq: -2.7962
+c4_impact50: False
+diff_net50: -1.2273
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -3.2623
+diff_t: -2.2897
+wins: 0.0000
+c2_panel: False
+panel_wins: 0
+panel_mean: -2.9001
+c3_liq: False
+diff_liq: -3.2557
+c4_impact50: False
+diff_net50: -1.5550
+primary: False
+adopted_as: none
+adopted: False
+
+===== t059
+--- 前
+net250: 3.7140
+net250_t032: 1.6079
+d1_vs_t032: False
+diff: 2.1060
+diff_t: 0.7392
+wins: 2.0000
+d2_robust: False
+robust_wins: 1
+robust_n: 2
+robust_mean: -0.9429
+d3_liq: True
+diff_liq: 1.9791
+d4_half_impact: True
+diff_half: 0.7319
+adopted_as: none
+adopted: False
+--- 後
+net250: 3.7140
+net250_t032: 1.2397
+d1_vs_t032: False
+diff: 2.4742
+diff_t: 0.8803
+wins: 2.0000
+d2_robust: False
+robust_wins: 1
+robust_n: 2
+robust_mean: -0.5747
+d3_liq: True
+diff_liq: 2.3563
+d4_half_impact: True
+diff_half: 1.0073
+adopted_as: none
+adopted: False
+
+===== t060
+--- 前
+c1_parent: False
+diff: -0.1993
+diff_t: -0.2990
+wins: 1.0000
+c3_liq: False
+diff_liq: -0.1866
+c4_impact50: False
+diff_net50: -0.3226
+c5_blend: False
+blend_diff: -0.1856
+blend_diff_t: -0.3618
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: 0.5030
+diff_t: 0.7566
+wins: 2.0000
+c3_liq: True
+diff_liq: 0.5369
+c4_impact50: True
+diff_net50: 0.8946
+c5_blend: False
+blend_diff: -0.2350
+blend_diff_t: -0.3899
+primary: False
+adopted_as: none
+adopted: False
+
+===== t061
+--- 前
+c1_parent: False
+diff: -0.7012
+diff_t: -0.7778
+wins: 1.0000
+c3_liq: False
+diff_liq: -0.6927
+c4_impact50: False
+diff_net50: -0.9187
+c5_blend: False
+blend_diff: -0.1567
+blend_diff_t: -0.2890
+primary: False
+adopted_as: none
+adopted: False
+--- 後
+c1_parent: False
+diff: -0.9002
+diff_t: -1.1289
+wins: 1.0000
+c3_liq: False
+diff_liq: -0.8909
+c4_impact50: False
+diff_net50: -0.7718
+c5_blend: False
+blend_diff: -0.2249
+blend_diff_t: -0.3731
+primary: False
+adopted_as: none
+adopted: False
+
+===== t062
+--- 前
+net250: 3.2867
+net250_t032: 1.6079
+d1_vs_t032: True
+diff: 1.6787
+diff_t: 1.1579
+wins: 2.0000
+d2_robust: True
+robust_wins: 8
+robust_n: 9
+robust_mean: 1.6529
+d3_liq: True
+diff_liq: 1.6260
+d4_half_impact: True
+diff_half: 0.1068
+adopted_as: capacity
+adopted: True
+--- 後
+net250: 3.2200
+net250_t032: 1.2397
+d1_vs_t032: True
+diff: 1.9803
+diff_t: 1.3711
+wins: 2.0000
+d2_robust: True
+robust_wins: 8
+robust_n: 9
+robust_mean: 1.9775
+d3_liq: True
+diff_liq: 1.9314
+d4_half_impact: True
+diff_half: 0.3224
+adopted_as: capacity
+adopted: True

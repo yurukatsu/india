@@ -1,0 +1,34 @@
+{
+ "t014_held_events": 35,
+ "t014_applied_events": 34,
+ "t014_excluded_events": 1,
+ "t014_mean_weight": 0.02350316306525496,
+ "t014_mean_avoided": 0.050354465528656654,
+ "t014_wavg_avoided": 0.027822687358782166,
+ "t014_share_avoided_positive": 0.7352941176470589,
+ "t014_w_t_max": 0.0,
+ "all_events": 449,
+ "all_applied": 442,
+ "all_mean_avoided": 0.0692645182738635,
+ "all_status": {
+  "applied": 442,
+  "excl_missing": 4,
+  "excl_mismatch": 3
+ },
+ "t5_status": {
+  "applied": 442,
+  "excl_missing": 4,
+  "excl_mismatch": 3
+ },
+ "coverage_status": {
+  "applied": 534,
+  "excl_missing": 8,
+  "excl_mismatch": 4
+ },
+ "coverage_t014_applied": 51,
+ "additions_status": {
+  "applied": 39,
+  "effective_not_decision_day": 12
+ },
+ "t014_event_months": 20
+}

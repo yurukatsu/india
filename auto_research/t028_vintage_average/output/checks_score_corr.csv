@@ -1,0 +1,6 @@
+,jan,apr_jul_oct,other,all
+k4_vs_annual_t014_ridge,0.9565,0.9829,0.9763,0.9763
+k4_vs_annual_t014_lgbm,0.9096,0.9627,0.952,0.9512
+k4_vs_annual_t021_ridge,0.9602,0.983,0.9773,0.9773
+k1_vs_annual_t014_ridge,1.0,0.9459,0.9582,0.9586
+k1_vs_annual_t014_lgbm,1.0,0.8732,0.9076,0.9067

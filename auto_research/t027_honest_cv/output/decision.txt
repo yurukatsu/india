@@ -1,0 +1,19 @@
+t027 honest_cv: family (b), pooled ML panel, at_excess_rs (reset ledger)
+specs evaluated (3/6): t014, t021, t019
+early stop: triggered after t019 (two negative specs)
+per spec (honest - saved main):
+  t014: diff_rs=-1.0851 t=-0.819 wins=1 liq_diff_rs=-1.2014 | legacy diff=-1.2218 t=-0.884
+  t021: diff_rs=+0.2381 t=0.160 wins=1 liq_diff_rs=+0.1105 | legacy diff=+0.0243 t=0.016
+  t019: diff_rs=-0.4169 t=-0.252 wins=1 liq_diff_rs=-0.4962 | legacy diff=-0.4546 t=-0.269
+(1) mean(D)=-0.4213 %/yr (> 0): FAIL
+(2) NW t(D)=-0.324 (>= 1): FAIL
+(3) D by sub-period: 2009_13=-1.5629, 2014_17=-1.4426, 2018_21=+2.0271; wins=1 (>= 2): FAIL
+(4) specs with positive diff: 1/3 (>= 5 of 6): FAIL
+(5) pooled liquidation-adjusted rs diff=-0.5290 (>= 0): FAIL
+guards (guards.json): G1=pass, G2=pass, G3=pass, G4=pass, G5=pass, G6=pass, G7=pass
+G6 per LightGBM spec (400 trees == original cache): t014=pass, t019=pass
+reported, not required:
+  t014 single-parent rs diff=-1.0851 t=-0.819 wins=1
+  t014 single-parent legacy diff=-1.2218 t=-0.884 wins=1
+  pooled legacy D: mean=-0.5507 t=-0.406 subs=2009_13=-2.0884, 2014_17=-1.2072, 2018_21=+2.0279
+adopted=False

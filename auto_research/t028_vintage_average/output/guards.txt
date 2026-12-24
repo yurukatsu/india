@@ -1,0 +1,24 @@
+t028 guards (vintage.py f06bc8b7, ml c78cd9eb)
+G1 ridge (annual Dec, 1 vintage == cached t014 ridge_h3): exact=True max_abs_diff=0 vintages/month=[1]
+G1 lgbm (annual Dec, 1 vintage == cached t014 regression_h3): exact=True max_abs_diff=0 vintages/month=[1]
+G2 runtime leak check (ridge): {'predict_after_vintage': True, 'predict_within_window': True, 'no_vintage_at_or_after_seal': True, 'no_month_after_seal': True, 'train_until_vintage_minus_h': True, 'log_vintages_before_seal': True} ok=True
+G2 runtime leak check (lgbm): {'predict_after_vintage': True, 'predict_within_window': True, 'no_vintage_at_or_after_seal': True, 'no_month_after_seal': True, 'train_until_vintage_minus_h': True, 'log_vintages_before_seal': True} ok=True
+G3 t014 (ml.walkforward ridge on rebuilt X/y == cached ridge_h3): exact=True max_abs_diff=0 features=195
+G3 t021 (ml.walkforward ridge on rebuilt X/y == cached ridge_bal_base_h3_c672d604): exact=True max_abs_diff=0 features=195 scheme=c672d604
+G3 t019 (ml.walkforward ridge on rebuilt X/y == cached ridge_t014_z_h3): exact=True max_abs_diff=0 features=195
+G3 t016 (ml.walkforward ridge on rebuilt X/y == cached ridge_more_full_h3): exact=True max_abs_diff=0 features=246
+G3 t018 (ml.walkforward ridge on rebuilt X/y == cached ridge_chg12_h3): exact=True max_abs_diff=0 features=316
+G3 t017 (ml.walkforward ridge on rebuilt X/y == cached ridge_peer_all_h3): exact=True max_abs_diff=0 features=390
+G4 t014 (original blend -> portfolio == saved weights.pkl): ok=True max_abs_diff=0
+G4 t021 (original blend -> portfolio == saved weights.pkl): ok=True max_abs_diff=0
+G4 t019 (original blend -> portfolio == saved weights.pkl): ok=True max_abs_diff=0
+G4 t016 (original blend -> portfolio == saved weights.pkl): ok=True max_abs_diff=0
+G4 t018 (original blend -> portfolio == saved weights.pkl): ok=True max_abs_diff=0
+G4 t017 (original blend -> portfolio == saved weights.pkl): ok=True max_abs_diff=0
+G5 t014 (fresh evaluate of saved weights == saved monthly.csv): ok=True worst=4.97e-07
+G5 t021 (fresh evaluate of saved weights == saved monthly.csv): ok=True worst=4.95e-07
+G5 t019 (fresh evaluate of saved weights == saved monthly.csv): ok=True worst=4.85e-07
+G5 t016 (fresh evaluate of saved weights == saved monthly.csv): ok=True worst=4.98e-07
+G5 t018 (fresh evaluate of saved weights == saved monthly.csv): ok=True worst=4.93e-07
+G5 t017 (fresh evaluate of saved weights == saved monthly.csv): ok=True worst=4.96e-07
+all_passed=True

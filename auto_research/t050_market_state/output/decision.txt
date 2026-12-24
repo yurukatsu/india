@@ -1,0 +1,14 @@
+c1_parent: False
+diff: 0.1443
+diff_t: 0.2166
+wins: 1.0000
+c3_liq: True
+diff_liq: 0.1570
+c4_impact50: True
+diff_net50: 0.5746
+c5_blend: False
+blend_diff: -0.2116
+blend_diff_t: -0.4636
+primary: False
+adopted_as: none
+adopted: False

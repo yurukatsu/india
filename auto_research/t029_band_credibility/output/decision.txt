@@ -1,0 +1,42 @@
+t029 band credibility (family (c); decision variable = wide band credible)
+guards:
+  rebuild_t002_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t004_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t009_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t016_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t017_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t018_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t019_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t021_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t022_vs_saved: max|dw|=0 ok=True (soft: fresh rebuild is the base if False)
+  rebuild_t014_vs_saved: max|dw|=0 ok=True (hard)
+  t014_wide_vs_t020_saved: max|dw|=0 ok=True (hard)
+  path_const_0.90_0.7_vs_hysteresis: max|dw|=0 ok=True (hard)
+  path_const_0.80_0.5_vs_hysteresis: max|dw|=0 ok=True (hard)
+  reproduce_saved_monthly_t002: gap_rs=4.95e-08 gap_old=5e-08 ok=True
+  reproduce_saved_monthly_t004: gap_rs=4.97e-08 gap_old=4.88e-08 ok=True
+  reproduce_saved_monthly_t009: gap_rs=4.93e-08 gap_old=4.95e-08 ok=True
+  reproduce_saved_monthly_t016: gap_rs=4.97e-08 gap_old=4.91e-08 ok=True
+  reproduce_saved_monthly_t017: gap_rs=3.12e-07 gap_old=3.12e-07 ok=True
+  reproduce_saved_monthly_t018: gap_rs=1.95e-07 gap_old=1.95e-07 ok=True
+  reproduce_saved_monthly_t019: gap_rs=4.85e-07 gap_old=4.85e-07 ok=True
+  reproduce_saved_monthly_t021: gap_rs=4.95e-07 gap_old=4.95e-07 ok=True
+  reproduce_saved_monthly_t022: gap_rs=3.12e-07 gap_old=3.12e-07 ok=True
+  reproduce_saved_monthly_t014: gap_rs=3.28e-07 gap_old=3.28e-07 ok=True
+  main_path_equals_t014_through_2010_12: ok=True
+  selection_windows_start_2009_01: ok=True
+(a) part A: mean diff_rs=-0.0422 wins=5/9 (need mean>0 and wins>=6) pass=False
+(b) 9-score mean diff_rs by sub-period: 2009_13=-1.7237 2014_17=+1.9552 2018_21=+0.0624 positive=2/3 (need >=2) pass=True
+(c) part B: exit<=0.6 in 11/11 December selections (need >=8) pass=True
+    December selections (year: (enter, exit)): 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.95,0.4), 2013:(0.90,0.6), 2014:(0.95,0.4), 2015:(0.95,0.4), 2016:(0.95,0.5), 2017:(0.85,0.5), 2018:(0.85,0.5), 2019:(0.95,0.5), 2020:(0.85,0.6)
+(d) mechanical: mean tax_rs cut=+0.7411 (need >=0.3); impact ratio<=0.75 in 9/9 (need >=8) pass=True
+wide band credible (adopted)=False
+reported only (not decided; the yearly re-selection procedure itself is not adopted):
+  WF path: dev_at_excess_rs=4.7155 (t=2.176) dev_at_excess=5.9635
+  WF path vs t014 (rs): diff=-1.4501 t=-1.343 wins=1
+  WF path vs t014 (legacy): diff=-1.4941 t=-1.397 wins=1
+  t014 pair (wide - t014, not counted): diff_rs=+0.5012 t=0.399 wins=1
+diagnostics (not used):
+  (1) in-sample pooled plateau choice (2009-01..2021-12): (0.80,0.6) plateau=5.6285; Dec-2021 selection (2009-01..2021-11): (0.80,0.6)
+  (2) t014-only pool selections: 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.90,0.4), 2013:(0.90,0.6), 2014:(0.75,0.5), 2015:(0.75,0.5), 2016:(0.75,0.5), 2017:(0.75,0.5), 2018:(0.75,0.5), 2019:(0.75,0.5), 2020:(0.75,0.5)
+  (3) legacy-ledger selections: 2010:(0.95,0.4), 2011:(0.95,0.4), 2012:(0.85,0.7), 2013:(0.90,0.7), 2014:(0.85,0.6), 2015:(0.95,0.5), 2016:(0.95,0.5), 2017:(0.85,0.6), 2018:(0.85,0.6), 2019:(0.85,0.6), 2020:(0.85,0.6)

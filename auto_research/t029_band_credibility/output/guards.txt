@@ -1,0 +1,31 @@
+identity guards (max |weight diff|; hard = must pass):
+                                   gap    ok   hard
+rebuild_t002_vs_saved                0  True  False
+rebuild_t004_vs_saved                0  True  False
+rebuild_t009_vs_saved                0  True  False
+rebuild_t016_vs_saved                0  True  False
+rebuild_t017_vs_saved                0  True  False
+rebuild_t018_vs_saved                0  True  False
+rebuild_t019_vs_saved                0  True  False
+rebuild_t021_vs_saved                0  True  False
+rebuild_t022_vs_saved                0  True  False
+rebuild_t014_vs_saved                0  True   True
+t014_wide_vs_t020_saved              0  True   True
+path_const_0.90_0.7_vs_hysteresis    0  True   True
+path_const_0.80_0.5_vs_hysteresis    0  True   True
+
+reproduction guards (fresh evaluation vs saved monthly.csv, min(abs, rel) diff):
+      gap_at_excess_rs  gap_at_excess    ok
+t002          4.95e-08          5e-08  True
+t004          4.97e-08       4.88e-08  True
+t009          4.93e-08       4.95e-08  True
+t016          4.97e-08       4.91e-08  True
+t017          3.12e-07       3.12e-07  True
+t018          1.95e-07       1.95e-07  True
+t019          4.85e-07       4.85e-07  True
+t021          4.95e-07       4.95e-07  True
+t022          3.12e-07       3.12e-07  True
+t014          3.28e-07       3.28e-07  True
+
+all hard guards passed: True
+soft failures (rebuild differs from saved main): 

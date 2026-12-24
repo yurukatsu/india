@@ -1,0 +1,16 @@
+pass=True
+identity t014: max|dw|=0 ok=True; csv at_excess_rs=5e-08 at_excess=5e-08 impact=4.9e-08 ok=True
+identity t002: max|dw|=0 ok=True; csv at_excess_rs=4.9e-08 at_excess=5e-08 impact=3.9e-08 ok=True
+identity t004: max|dw|=0 ok=True; csv at_excess_rs=5e-08 at_excess=4.9e-08 impact=4.8e-08 ok=True
+identity t009: max|dw|=0 ok=True; csv at_excess_rs=4.9e-08 at_excess=5e-08 impact=5e-08 ok=True
+identity t016: max|dw|=0 ok=True; csv at_excess_rs=5e-08 at_excess=4.9e-08 impact=8.9e-08 ok=True
+identity t017: max|dw|=0 ok=True; csv at_excess_rs=5e-08 at_excess=5e-08 impact=3.9e-07 ok=True
+identity t018: max|dw|=0 ok=True; csv at_excess_rs=5e-08 at_excess=4.9e-08 impact=5e-08 ok=True
+identity t019: max|dw|=0 ok=True; csv at_excess_rs=4.9e-08 at_excess=5e-08 impact=3.4e-07 ok=True
+identity t021: max|dw|=0 ok=True; csv at_excess_rs=5e-08 at_excess=5e-08 impact=4.7e-07 ok=True
+identity t022: max|dw|=0 ok=True; csv at_excess_rs=5e-08 at_excess=4.9e-08 impact=4.9e-08 ok=True
+identity t020: max|dw|=0 ok=True; csv at_excess_rs=4.7e-07 at_excess=4.7e-07 impact=4.7e-08 ok=True
+panel bases from saved monthly.csv: 9/9
+five-percent-only cap vs t014: max|dw|=6.38e-16 (new w0 > 5%: 19)
+mechanics (t014, 20d, $250M): {"n_new": 747.0, "n_capped": 144.0, "n_zero": 0.0, "n_missing": 0.0, "n_dropped": 0.0, "w_new": 1338.1823, "w_capped0": 384.8654, "excess": 187.5982, "to_new": 111.7195, "to_restore": 3.4356, "to_cont": 72.443, "leftover": 0.0, "months_capped": 73.0, "months_reselect": 0.0, "months_leftover": 0.0, "months_trim": 80.0, "share": 0.1402}
+overshoot after enforce_cap: {"n_events": 153.0, "max_ratio": 0.04787029152581268, "mean_ratio": 0.003866279747696622, "share_over": 0.5032679738562091}

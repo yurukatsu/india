@@ -1,0 +1,41 @@
+{
+ "n_events": 35,
+ "n_months": 156,
+ "25m": {
+  "extra_impact_by_event": 0.104271215068136,
+  "extra_impact_impact_series": 0.104271215068136,
+  "saved": null,
+  "n_capped": 1,
+  "median_rate": 0.01367144776694611,
+  "median_trade_over_adv": 0.3059370603324614,
+  "net": -0.0077141150681359905
+ },
+ "50m": {
+  "extra_impact_by_event": 0.13035648771514216,
+  "extra_impact_impact_series": 0.13035648771514216,
+  "saved": 0.130356,
+  "n_capped": 2,
+  "median_rate": 0.019334346849290553,
+  "median_trade_over_adv": 0.6118741206649227,
+  "net": -0.033799387715142154
+ },
+ "100m": {
+  "extra_impact_by_event": 0.16523901472703004,
+  "extra_impact_impact_series": 0.16523901472703004,
+  "saved": null,
+  "n_capped": 2,
+  "median_rate": 0.02734289553389222,
+  "median_trade_over_adv": 1.2237482413298455,
+  "net": -0.06868191472703003
+ },
+ "250m": {
+  "extra_impact_by_event": 0.22913043906236077,
+  "extra_impact_impact_series": 0.22913043906236083,
+  "saved": 0.22913,
+  "n_capped": 4,
+  "median_rate": 0.043232913855572555,
+  "median_trade_over_adv": 3.0593706033246137,
+  "net": -0.13257333906236077
+ },
+ "break_even_aum_musd": 19.876170041876833
+}

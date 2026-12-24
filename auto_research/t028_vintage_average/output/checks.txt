@@ -1,0 +1,31 @@
+t028 post-hoc checks (after the main result; not used in the decision)
+(1) Dec vintages, quarterly vs annual run, t014 ridge: {'rows_q_dec': 51459.0, 'rows_annual_1_12': 51459.0, 'rows_compared': 51459.0, 'max_abs_diff': 0.0, 'exact': 1.0}
+(1) Dec vintages, quarterly vs annual run, t014 lgbm: {'rows_q_dec': 51459.0, 'rows_annual_1_12': 51459.0, 'rows_compared': 51459.0, 'max_abs_diff': 0.0, 'exact': 1.0}
+(2) manual 4-vintage mean vs average_vintages ('ridge', 't014'): max_abs_diff=1.11e-16
+(2) manual 4-vintage mean vs average_vintages ('ridge', 't021'): max_abs_diff=1.11e-16
+(2) manual 4-vintage mean vs average_vintages ('lgbm', 't014'): max_abs_diff=1.11e-16
+(3) monthly rank correlation with the annual score (dev, by month group):
+                           jan  apr_jul_oct  other    all
+k4_vs_annual_t014_ridge  0.957        0.983  0.976  0.976
+k4_vs_annual_t014_lgbm   0.910        0.963  0.952  0.951
+k4_vs_annual_t021_ridge  0.960        0.983  0.977  0.977
+k1_vs_annual_t014_ridge  1.000        0.946  0.958  0.959
+k1_vs_annual_t014_lgbm   1.000        0.873  0.908  0.907
+(3b) rank correlation between adjacent vintages' predictions of the same month:
+            new_vintage_dec  new_vintage_mar_jun_sep    all
+ridge_t014            0.941                    0.959  0.955
+ridge_t021            0.944                    0.959  0.955
+lgbm_t014             0.890                    0.919  0.912
+(4) long-short reference (Q5-Q1 %/yr, NW t, IC1):
+                   dev_ls_q5q1  dev_ls_t  dev_ic1
+t014_main_annual        18.187     2.693    0.080
+t014_main_k4            17.686     2.836    0.079
+t014_ridge_annual       15.626     2.659    0.071
+t014_ridge_k4           15.900     2.974    0.071
+t014_ridge_k1           16.904     2.866    0.077
+t014_lgbm_annual        16.076     2.331    0.078
+t014_lgbm_k4            17.432     2.780    0.076
+t021_main_annual        18.230     2.614    0.081
+t021_main_k4            17.941     2.807    0.079
+t021_ridge_annual       15.253     2.637    0.072
+t021_ridge_k4           15.309     2.760    0.072

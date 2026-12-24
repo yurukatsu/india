@@ -1,0 +1,112 @@
+{
+ "decision": {
+  "mean": -0.5912718956890892,
+  "t": -0.5634376190694759,
+  "sub": {
+   "2009_13": -0.8194175681463474,
+   "2014_17": 0.5447704733150859,
+   "2018_21": -1.4421321741216915
+  },
+  "wins": 1,
+  "per_spec": {
+   "t014": -0.752813818525837,
+   "t021": -0.42972997285234127
+  },
+  "n_positive": 0,
+  "n_negative": 2,
+  "liq": -0.6493902765389987,
+  "complete": false,
+  "c1": false,
+  "c2": false,
+  "c3": false,
+  "c4": false,
+  "c5": false,
+  "adopted": false
+ },
+ "legacy": {
+  "mean": -0.6272465885284679,
+  "t": -0.5217083517933502,
+  "sub": {
+   "2009_13": -0.5159190146844927,
+   "2014_17": 0.04855791419456951,
+   "2018_21": -1.4422105585564748
+  }
+ },
+ "mechanism": {
+  "jan_base": 0.21771921538461536,
+  "jan_new": 0.09525856266838559,
+  "jan_drop": 0.5624705770682434,
+  "jan_ok": true,
+  "delta_apr_jul_oct_sum": 0.022218986483310443,
+  "delta_switch_sum": -0.10024166623291933,
+  "not_absorbed": true,
+  "ok": true
+ },
+ "stopped": true,
+ "leaks": {
+  "t028_ridge_t014_s3k4_f06bc8b7": {
+   "predict_after_vintage": true,
+   "predict_within_window": true,
+   "no_vintage_at_or_after_seal": true,
+   "no_month_after_seal": true,
+   "train_until_vintage_minus_h": true,
+   "log_vintages_before_seal": true,
+   "log_found": true
+  },
+  "t028_ridge_t021_s3k4_f06bc8b7": {
+   "predict_after_vintage": true,
+   "predict_within_window": true,
+   "no_vintage_at_or_after_seal": true,
+   "no_month_after_seal": true,
+   "train_until_vintage_minus_h": true,
+   "log_vintages_before_seal": true,
+   "log_found": true
+  },
+  "t028_ridge_t019_s3k4_f06bc8b7": {
+   "predict_after_vintage": true,
+   "predict_within_window": true,
+   "no_vintage_at_or_after_seal": true,
+   "no_month_after_seal": true,
+   "train_until_vintage_minus_h": true,
+   "log_vintages_before_seal": true,
+   "log_found": true
+  },
+  "t028_ridge_t016_s3k4_f06bc8b7": {
+   "predict_after_vintage": true,
+   "predict_within_window": true,
+   "no_vintage_at_or_after_seal": true,
+   "no_month_after_seal": true,
+   "train_until_vintage_minus_h": true,
+   "log_vintages_before_seal": true,
+   "log_found": true
+  },
+  "t028_ridge_t018_s3k4_f06bc8b7": {
+   "predict_after_vintage": true,
+   "predict_within_window": true,
+   "no_vintage_at_or_after_seal": true,
+   "no_month_after_seal": true,
+   "train_until_vintage_minus_h": true,
+   "log_vintages_before_seal": true,
+   "log_found": true
+  },
+  "t028_ridge_t017_s3k4_f06bc8b7": {
+   "predict_after_vintage": true,
+   "predict_within_window": true,
+   "no_vintage_at_or_after_seal": true,
+   "no_month_after_seal": true,
+   "train_until_vintage_minus_h": true,
+   "log_vintages_before_seal": true,
+   "log_found": true
+  },
+  "t028_lgbm_t014_s3k4_f06bc8b7": {
+   "predict_after_vintage": true,
+   "predict_within_window": true,
+   "no_vintage_at_or_after_seal": true,
+   "no_month_after_seal": true,
+   "train_until_vintage_minus_h": true,
+   "log_vintages_before_seal": true,
+   "log_found": true
+  }
+ },
+ "minutes": 8.6
+}
