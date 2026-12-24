@@ -61,8 +61,17 @@ CGO（Grinblatt & Han 2005）は平均の含み益しか見ないので、この
 窓の最初より前の残り :math:`r` は、窓の最初が 2018-01-31 以前のときだけ経過措置の対象とみなす（2023-02 以降は近似）。
 
 浮動株比率: ``ff_pct`` のスコア月 :math:`m`（ファイル :math:`m-1` の値）を月 :math:`m` の営業日に使い、
-12 か月まで前方補完する。``ff_pct`` が始まる前（2008-07 より前、上場直後など）は銘柄の最初の値で後方補完し
-（軽い先読み。水準の順位はほぼ動かないので影響は小さい）、一度も値が無い銘柄はその日の断面の中央値を使う。
+12 か月まで前方補完する。それより前の日（銘柄の ``ff_pct`` が始まる前）は銘柄の最初の値で後方補完し、
+一度も値が無い銘柄はその月の断面の中央値を使う。
+
+**時点の扱い**: 月末 :math:`t` のスコアは、スコア月 :math:`t` までの ``ff_pct`` だけから作った日次の浮動株比率で
+計算する（:func:`build_signals` が月末ごとに ``ff_pct`` を切ってから :func:`fill_monthly_ff` で埋める）。
+後方補完の値と断面の中央値も月 :math:`t` までの値だけで決まるので、後の月の浮動株比率は入らない。
+``ff_pct`` が 1 つも無い月末（2008-07 より前）は欠損。終値・回転率・上場日の判定はもともと月末 :math:`t` までの
+データしか使わない。
+
+（2026-12 に修正。以前は全期間の ``ff_pct`` を一度に埋めていたので、後で ``ff_pct`` が始まる銘柄の過去の日に後の値が
+入り、断面の中央値にも後の月の値が入っていた。2008-07 より前の月末も、後の値で埋めて計算していた。）
 
 出力:
 
@@ -74,12 +83,12 @@ Examples:
 
         uv run python scripts/build_holding_age.py
 
-    ノートブックで ``kappa`` を変えた版をメモリ上で作る::
+    ノートブックで ``kappa`` を変えた版をメモリ上で作る（``ff_m`` は月次のまま渡す）::
 
         import sys; sys.path.insert(0, "../../scripts")
         from build_holding_age import build_signals, load_inputs
-        close, turnover, ff = load_inputs(Path("../../data"), Path("../../input/msci_india_imi"))
-        sig = build_signals(close, turnover, ff, kappa=0.4)
+        close, turnover, ff_m = load_inputs(Path("../../data"), Path("../../input/msci_india_imi"))
+        sig = build_signals(close, turnover, ff_m, kappa=0.4)
 """
 
 from __future__ import annotations
@@ -149,7 +158,8 @@ README_HEAD = """# 株の年齢分布（holding_age）
 
 `scripts/build_holding_age.py` で、日次の浮動株回転率から Grinblatt–Han 型の漸化式で「最後に売買されてからの経過時間」
 の分布を推定し、STCG / LTCG の 12 か月の崖の前後に分けたスコア。定義の詳細はスクリプトの docstring、評価は
-`experiments/holding_age/`。月末 t に確定（月 t の最終営業日までのデータ）。各月ユニバースの構成銘柄に絞った素の値。
+`experiments/holding_age/`。月末 t に確定（月 t の最終営業日までのデータ。浮動株比率もスコア月 t までの値だけで埋める。
+2026-12 に先読みを修正し、`ff_pct` の無い 2008-06 以前は出力しない）。各月ユニバースの構成銘柄に絞った素の値。
 
 | スコア | 定義 | 期間 | カバレッジ |
 | --- | --- | --- | --- |
@@ -182,13 +192,72 @@ def age_weights(v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return v * after, rev[0]
 
 
+def check_month_end_index(ff_monthly: pd.DataFrame) -> None:
+    """浮動株比率が月次（index がすべて月末）であることを確かめる。
+
+    :func:`build_signals` は月次の ``ff_pct`` を受け取り、月末ごとに切ってから日次に展開する。以前の版のように
+    営業日に展開した浮動株比率を渡すと、黙って誤った値になるので、ここで止める。
+
+    Args:
+        ff_monthly (pd.DataFrame): 月末 × 銘柄の浮動株比率（%）。
+
+    Raises:
+        ValueError: index に月末でない日付があるとき。
+
+    Examples:
+        >>> check_month_end_index(pd.DataFrame({"A": [1.0]}, index=pd.to_datetime(["2020-01-31"])))
+        >>> check_month_end_index(pd.DataFrame({"A": [1.0]}, index=pd.to_datetime(["2020-01-15"])))
+        Traceback (most recent call last):
+        ...
+        ValueError: ff_monthly の index は月末でなければならない（日次に展開する前の ff_pct を渡す）: 2020-01-15
+    """
+    idx = pd.DatetimeIndex(ff_monthly.index)
+    bad = idx[idx != idx + pd.offsets.MonthEnd(0)]
+    if len(bad):
+        raise ValueError(
+            "ff_monthly の index は月末でなければならない（日次に展開する前の ff_pct を渡す）: "
+            f"{bad[0]:%Y-%m-%d}"
+        )
+
+
+def fill_monthly_ff(
+    ff_monthly: pd.DataFrame, months: pd.DatetimeIndex, bids: pd.Index
+) -> pd.DataFrame:
+    """月次の浮動株比率（%）を ``months`` の各月末にそろえて埋める。
+
+    ``FF_FFILL_MONTHS`` か月まで前方補完、残りは銘柄の最初の値で後方補完、一度も値の無い銘柄はその月の断面の
+    中央値。``FF_FLOOR`` と 100 で切る。後方補完と中央値は ``ff_monthly`` に入っている値をすべて使うので、
+    時点を守るには、使ってよい月までに切った ``ff_monthly`` を渡す（:func:`build_signals` は月末ごとにそうする）。
+
+    Args:
+        ff_monthly (pd.DataFrame): 月末 × 銘柄の ``ff_pct``（%）。
+        months (pd.DatetimeIndex): そろえる月末。
+        bids (pd.Index): 銘柄。
+
+    Returns:
+        pd.DataFrame: ``months`` × ``bids`` の浮動株比率（%）。
+
+    Examples:
+        >>> m = pd.DataFrame({"A": [np.nan, 40.0], "B": [20.0, 60.0], "C": np.nan},
+        ...                  index=pd.to_datetime(["2020-01-31", "2020-02-29"]))
+        >>> out = fill_monthly_ff(m, pd.date_range("2020-01-31", periods=3, freq="M"), pd.Index(["A", "B", "C"]))
+        >>> out.to_numpy().tolist()
+        [[40.0, 20.0, 30.0], [40.0, 60.0, 50.0], [40.0, 60.0, 50.0]]
+    """
+    m = ff_monthly.reindex(columns=bids)
+    m = m.reindex(months.union(m.index)).reindex(months)
+    m = m.ffill(limit=FF_FFILL_MONTHS).bfill()
+    m = m.T.fillna(m.median(axis=1)).T  # 月ごとに断面の中央値で埋める
+    return m.clip(lower=FF_FLOOR, upper=100.0)
+
+
 def daily_ff(
     ff_monthly: pd.DataFrame, days: pd.DatetimeIndex, bids: pd.Index
 ) -> pd.DataFrame:
     """月次の浮動株比率（%）を営業日に展開する。
 
-    スコア月 ``m`` の値を月 ``m`` の営業日に使い、``FF_FFILL_MONTHS`` か月まで前方補完、残りは銘柄の最初の値で
-    後方補完、一度も値の無い銘柄はその月の断面の中央値。``FF_FLOOR`` で下限を付ける。
+    スコア月 ``m`` の値を月 ``m`` の営業日に使う（埋め方は :func:`fill_monthly_ff`）。``ff_monthly`` の値を
+    すべて使うので、1 つの時点で使うときは、その時点までに切った ``ff_monthly`` を渡す。
 
     Args:
         ff_monthly (pd.DataFrame): 月末 × 銘柄の ``ff_pct``（%）。
@@ -207,11 +276,7 @@ def daily_ff(
     months = pd.date_range(
         days[0] + pd.offsets.MonthEnd(0), days[-1] + pd.offsets.MonthEnd(0), freq="M"
     )
-    m = ff_monthly.reindex(columns=bids)
-    m = m.reindex(months.union(m.index)).reindex(months)
-    m = m.ffill(limit=FF_FFILL_MONTHS).bfill()
-    m = m.apply(lambda row: row.fillna(row.median()), axis=1)
-    m = m.clip(lower=FF_FLOOR, upper=100.0)
+    m = fill_monthly_ff(ff_monthly, months, bids)
     key = days + pd.offsets.MonthEnd(0)
     out = m.reindex(key)
     out.index = days
@@ -248,16 +313,38 @@ def daily_turnover_float(
         >>> v["A"].iloc[34:39].tolist()
         [0.0, 1.0, 0.02, 0.02, 0.02]
     """
-    listed = close.notna().cummax()
-    first = close.apply(lambda s: s.first_valid_index())
+    listed, ipo = listing_masks(close)
     v = (turnover / (ff / 100.0) * kappa).clip(lower=0.0, upper=vmax)
-    v = v.where(listed, 0.0).fillna(0.0)
-    days = close.index
-    for bid, d in first.items():
-        if d is not None and (d - days[0]).days >= IPO_MIN_DAYS:
-            v.at[d, bid] = 1.0
+    v = v.where(listed, 0.0).fillna(0.0).mask(ipo, 1.0)
     price = close.ffill().where(listed)
     return v, price
+
+
+def listing_masks(close: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """上場後かどうかと、上場日（:math:`V = 1` にする日）の真偽値を返す。
+
+    どちらも各日までの終値だけで決まる（最初の値付き日がパネル開始から ``IPO_MIN_DAYS`` 日以上後なら上場日）。
+
+    Args:
+        close (pd.DataFrame): 営業日 × 銘柄の終値。
+
+    Returns:
+        tuple[pd.DataFrame, pd.DataFrame]: ``listed``（最初の値付き日以降が真）と ``ipo``（上場日だけ真）。
+
+    Examples:
+        >>> d = pd.bdate_range("2020-01-01", periods=40)
+        >>> c = pd.DataFrame({"A": [np.nan] * 35 + [1.0] * 5, "B": 1.0}, index=d)
+        >>> listed, ipo = listing_masks(c)
+        >>> int(listed["A"].sum()), ipo["A"].iloc[35], bool(ipo["B"].any())
+        (5, True, False)
+    """
+    listed = close.notna().cummax()
+    ipo = pd.DataFrame(False, index=close.index, columns=close.columns)
+    days = close.index
+    for bid, d in close.apply(lambda s: s.first_valid_index()).items():
+        if d is not None and (d - days[0]).days >= IPO_MIN_DAYS:
+            ipo.at[d, bid] = True
+    return listed, ipo
 
 
 def month_end_profile(
@@ -378,7 +465,7 @@ def month_end_profile(
 def build_signals(
     close: pd.DataFrame,
     turnover: pd.DataFrame,
-    ff: pd.DataFrame,
+    ff_monthly: pd.DataFrame,
     kappa: float = 1.0,
     vmax: float = VMAX,
     window_years: int = WINDOW_YEARS,
@@ -387,12 +474,17 @@ def build_signals(
     gf_date: pd.Timestamp = GF_DATE,
     gf_start: pd.Timestamp = GF_START,
 ) -> dict[str, pd.DataFrame]:
-    """全月末のスコアを作る。
+    """全月末のスコアを、各月末に手に入る情報だけで作る。
+
+    月末 :math:`t` ごとに、``ff_monthly`` をスコア月 :math:`t` までに切ってから :func:`fill_monthly_ff` で埋め、
+    窓内の日の浮動株比率にする（後方補完の値と断面の中央値に後の月の値が入らない）。回転率 :math:`V` の作り方は
+    :func:`daily_turnover_float` と同じ。``ff_monthly`` が 1 つも無い月末の行は作らない（欠損）。
 
     Args:
         close (pd.DataFrame): 営業日 × 銘柄の分割調整済み終値。
         turnover (pd.DataFrame): 営業日 × 銘柄の回転率（売買株数 / 発行済株数）。
-        ff (pd.DataFrame): 営業日 × 銘柄の浮動株比率（%、:func:`daily_ff`）。
+        ff_monthly (pd.DataFrame): スコア月（月末）× 銘柄の浮動株比率（%、``alpha shareholdings/ff_pct``。
+            日次に展開する前の値）。
         kappa (float): 出来高のうち持ち主が替わる割合。
         vmax (float): 1 日の :math:`V` の上限。
         window_years (int): 年齢分布の窓（年）。
@@ -404,23 +496,52 @@ def build_signals(
     Returns:
         dict[str, pd.DataFrame]: スコア名 → 月末 × 銘柄。
 
+    Raises:
+        ValueError: ``ff_monthly`` の index が月末でないとき（:func:`check_month_end_index`）。
+
     Examples:
-        >>> sig = build_signals(close, turnover, ff, kappa=0.5)  # doctest: +SKIP
-        >>> sig["lt_share"].loc["2020-12-31"].median()  # doctest: +SKIP
+        >>> d = pd.bdate_range("2019-01-01", "2020-06-30")
+        >>> close = pd.DataFrame({"A": 10.0}, index=d)
+        >>> to = pd.DataFrame({"A": 0.005}, index=d)
+        >>> ff_m = pd.DataFrame({"A": [50.0]}, index=pd.to_datetime(["2019-06-30"]))
+        >>> sig = build_signals(close, to, ff_m)
+        >>> sig["lt_share"].index[0].date(), len(sig["lt_share"])  # 2019-05 以前は ff_pct が無い
+        (datetime.date(2019, 6, 30), 13)
     """
-    v, price = daily_turnover_float(close, turnover, ff, kappa, vmax)
+    check_month_end_index(ff_monthly)
+    close = close.sort_index()
+    turnover = turnover.reindex_like(close)
     days = close.index
+    bids = close.columns
+    listed, ipo = listing_masks(close)
+    price = close.ffill().where(listed)
+    TO, LIS, IPO = turnover.to_numpy(float), listed.to_numpy(), ipo.to_numpy()
+    P, VAL = price.to_numpy(), close.notna().to_numpy()
+    ff_m = ff_monthly.reindex(columns=bids).sort_index()
+    all_months = pd.date_range(
+        days[0] + pd.offsets.MonthEnd(0), days[-1] + pd.offsets.MonthEnd(0), freq="M"
+    )
+    day_month = days + pd.offsets.MonthEnd(0)
     ends = pd.Series(days, index=days).groupby(days.to_period("M")).max()
     if start is not None:
         ends = ends[ends >= start]
-    V, P, VAL = v.to_numpy(), price.to_numpy(), close.notna().to_numpy()
     p_gf = price.loc[:gf_date].iloc[-1].to_numpy() if days[0] <= gf_date else None
     rows: dict[str, dict[pd.Timestamp, np.ndarray]] = {}
     for e in ends:
+        me = e + pd.offsets.MonthEnd(0)
+        known = ff_m.loc[ff_m.index <= me]
+        if not known.notna().any().any():
+            continue
         i = days.get_loc(e)
         lo = days.searchsorted(e - pd.DateOffset(years=window_years), side="right")
+        ff_t = fill_monthly_ff(known, all_months[all_months <= me], bids)
+        ff_win = ff_t.reindex(day_month[lo : i + 1]).to_numpy()
+        with np.errstate(divide="ignore", invalid="ignore"):
+            v = np.clip(TO[lo : i + 1] / (ff_win / 100.0) * kappa, 0.0, vmax)
+        v = np.where(LIS[lo : i + 1], v, 0.0)
+        v = np.where(IPO[lo : i + 1], 1.0, np.nan_to_num(v, nan=0.0))
         prof = month_end_profile(
-            V[lo : i + 1],
+            v,
             P[lo : i + 1],
             VAL[lo : i + 1],
             days[lo : i + 1],
@@ -429,11 +550,10 @@ def build_signals(
             gf_date,
             gf_start,
         )
-        me = e + pd.offsets.MonthEnd(0)
         for k, x in prof.items():
             rows.setdefault(k, {})[me] = x
     return {
-        k: pd.DataFrame.from_dict(x, orient="index", columns=close.columns)
+        k: pd.DataFrame.from_dict(x, orient="index", columns=bids)
         for k, x in rows.items()
     }
 
@@ -443,7 +563,9 @@ def load_inputs(
     input_root: Path,
     panel_dir: Path = DEFAULT_PANEL_DIR,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """日次の終値・回転率と、営業日に展開した浮動株比率を読む。
+    """日次の終値・回転率と、月次の浮動株比率を読む。
+
+    浮動株比率は日次に展開しない（:func:`build_signals` が月末ごとに、その月までの値だけで展開する）。
 
     Args:
         data_root (Path): ``data`` ディレクトリ。
@@ -451,23 +573,25 @@ def load_inputs(
         panel_dir (Path): 共有パネル（``data_root`` からの相対）。
 
     Returns:
-        tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]: ``close``・``turnover``・``ff``（営業日 × 銘柄）。
+        tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]: ``close``・``turnover``（営業日 × 銘柄）と
+        ``ff_m``（スコア月 × 銘柄の ``ff_pct``、%）。
 
     Examples:
-        >>> close, turnover, ff = load_inputs(Path("data"), Path("input/msci_india_imi"))  # doctest: +SKIP
+        >>> close, turnover, ff_m = load_inputs(Path("data"), Path("input/msci_india_imi"))  # doctest: +SKIP
     """
     d = data_root / panel_dir
     close = pd.read_pickle(d / "daily_close.pkl").sort_index()
     turnover = pd.read_pickle(d / "daily_turnover.pkl").reindex_like(close)
     ff_m = InputStore(input_root).alpha("shareholdings/ff_pct")
-    ff = daily_ff(ff_m, close.index, close.columns)
-    return close, turnover, ff
+    return close, turnover, ff_m
 
 
 def write_scores(
     scores: Mapping[str, pd.DataFrame], universe: pd.DataFrame, dest_root: Path
 ) -> pd.DataFrame:
     """ユニバースの構成銘柄に絞って ``{dest_root}/{name}/YYYYMM.dat`` に書き出し、README を作る。
+
+    書き出す前に ``{dest_root}/{name}/*.dat`` を消す（値の無くなった月のファイルを残さない）。
 
     Args:
         scores (Mapping[str, pd.DataFrame]): スコア名 → 月末 × 銘柄。
@@ -487,6 +611,8 @@ def write_scores(
             universe.notna()
         )
         p = p.replace([np.inf, -np.inf], np.nan)
+        for old in (dest_root / name).glob("*.dat"):
+            old.unlink()  # 前回の出力の残り（今回は書かない月）を消す
         n, first, last, cov = 0, None, None, []
         for date, row in p.iterrows():
             x = row.dropna()
@@ -560,8 +686,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     store = InputStore(args.input_root)
     universe = store.universe(args.start, args.end)
-    close, turnover, ff = load_inputs(args.data_root, args.input_root)
-    signals = build_signals(close, turnover, ff, kappa=args.kappa)
+    close, turnover, ff_m = load_inputs(args.data_root, args.input_root)
+    signals = build_signals(close, turnover, ff_m, kappa=args.kappa)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     pd.to_pickle(signals, args.out_dir / "signals.pkl")
     write_scores(signals, universe, args.input_root / "alpha" / GROUP)
