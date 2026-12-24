@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from alphaeval.io import read_score_file
+from auto_research_india.bax_export import eval_bax
 from auto_research_india.bax_export import run as bx
 
 
@@ -38,3 +39,37 @@ def test_write_names_files_by_score_month_and_clears_old(tmp_path: Path) -> None
     assert s.idxmax() == "INDAAB1" and (tmp_path / "201501.dat").read_text().startswith(
         "#bid two_axis_s"
     )
+
+
+def test_differing_params_ignores_paths() -> None:
+    """出力先・入力の置き場所の違いは無視し、条件の違いだけを返す。"""
+    a = {"target_omega": "5", "dir_out": "a", "fn_alpha": "a"}
+    b = {"target_omega": "4", "dir_out": "b", "fn_alpha": "b"}
+    assert eval_bax.differing_params(a, {**b, "target_omega": "5"}) == {}
+    assert eval_bax.differing_params(a, b) == {"target_omega": ("5", "4")}
+
+
+def test_paired_diff_uses_common_months() -> None:
+    """片方にしかない月は差に入れない。"""
+    i = pd.date_range("2020-01-31", periods=5, freq="M")
+    new = pd.Series([0.02, 0.0, 0.01, 0.01, 0.5], i)
+    base = pd.Series([0.01, 0.0, 0.0, 0.02], i[:4])
+    r = eval_bax.paired_diff(new, base)
+    assert r["n"] == 4
+    assert abs(r["diff"] - 3.0) < 1e-9
+    assert r["win"] == 0.5
+
+
+def test_attribution_stats_shares_sum_to_one() -> None:
+    """実現した分散のシェアは合計 1、寄与の合計は超過に一致する。"""
+    rng = np.random.default_rng(0)
+    i = pd.date_range("2020-01-31", periods=48, freq="M")
+    g = pd.DataFrame(rng.normal(0.001, 0.01, (48, 4)), i, list(eval_bax.GROUPS))
+    g["excess_gross"] = g.sum(axis=1)
+    share = pd.DataFrame(0.25, i, list(eval_bax.GROUPS))
+    r = eval_bax.attribution_stats(g, share, pd.Series(0.05, i))
+    parts = r.loc[list(eval_bax.GROUPS)]
+    assert abs(parts["realized_share"].sum() - 1) < 1e-9
+    assert abs(parts["ann"].sum() - r.loc["excess_gross", "ann"]) < 1e-9
+    assert abs(r.loc["specific", "predicted_vol"] - 2.5) < 1e-9
+    assert abs(r.loc["excess_gross", "predicted_vol"] - 5.0) < 1e-9
