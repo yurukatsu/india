@@ -35,6 +35,10 @@ TRIALS = {
     "t057": "t057_impact_optimizer",
     "t059": "t059_coffee_can",
     "t062": "t062_three_philosophies",
+    "t063": "t063_er_optimizer_large",
+    "t064": "t064_er_optimizer_mid",
+    "t065": "t065_er_optimizer_gross",
+    "t066": "t066_er_optimizer_sleeve",
 }
 
 

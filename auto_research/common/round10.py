@@ -131,6 +131,15 @@ SOLVER_TRIES: tuple[dict[str, object], ...] = (
 )
 
 
+class InfeasibleError(RuntimeError):
+    """最適化の条件を満たす解が無い（数値の失敗とは区別する）。
+
+    Examples:
+        >>> issubclass(InfeasibleError, RuntimeError)
+        True
+    """
+
+
 def _shrunk_omega(omega: pd.Series) -> pd.Series:
     """固有ボラティリティを、断面の中央値に半分縮める（欠損は中央値。t043 と同じ）。"""
     med = float(omega.median()) if omega.notna().any() else 0.3
@@ -249,6 +258,10 @@ def solve_impact(
     kappa: pd.Series | None,
     lam: float,
     cap: float,
+    *,
+    te_max: float | None = None,
+    floor: tuple[pd.Index, float] | None = None,
+    no_buy: pd.Index | None = None,
 ) -> pd.Series:
     """1 か月分の最適化を、インパクト（売買^1.5）を入れて解く。
 
@@ -269,12 +282,16 @@ def solve_impact(
         kappa (pd.Series | None): 銘柄 → インパクトの係数（:func:`impact_coef`）。``None`` なら入れない。
         lam (float): 能動分散の重み。
         cap (float): 1 銘柄の上限。
+        te_max (float | None): 推定 TE の上限（年率、小数）。指定すると λ の項の代わりに制約にする（t063〜）。
+        floor (tuple[pd.Index, float] | None): (銘柄の集まり, ウェイトの合計の下限)。
+        no_buy (pd.Index | None): 買い増しも新規の買いもしない銘柄。
 
     Returns:
         pd.Series: 銘柄 → ウェイト（合計 1）。
 
     Raises:
-        RuntimeError: 解けないとき。
+        InfeasibleError: 条件を満たす解が無いとき（TE の上限が厳しすぎるなど）。
+        RuntimeError: 解はあるはずなのに、数値の問題で解けないとき。
 
     Examples:
         >>> w = solve_impact(a, om, X, F, b, p, tx, k, 4.0, 0.03)  # doctest: +SKIP
@@ -291,7 +308,15 @@ def solve_impact(
     b = bench.reindex(names).fillna(0.0).to_numpy() * 100.0
     p = pre.reindex(names).fillna(0.0).to_numpy() * 100.0
     held = np.flatnonzero(p > 0)
-    buy = cp.Variable(n, nonneg=True)
+    # 買えない銘柄は、買いの変数を最初から作らない（= 0 と縛ると、下のべき錐の端に張り付いて内点法が止まる）
+    can = np.arange(n) if no_buy is None else np.flatnonzero(~names.isin(no_buy))
+    buy_can = cp.Variable(len(can), nonneg=True)
+    if len(can) == n:
+        buy = buy_can
+    else:
+        put = np.zeros((n, len(can)))
+        put[can, np.arange(len(can))] = 1.0
+        buy = put @ buy_can
     if len(held):
         sell = cp.Variable(len(held), nonneg=True)
         pick = np.zeros((n, len(held)))
@@ -301,9 +326,16 @@ def solve_impact(
         sell = None
         w = p + buy
     act = w - b
-    risk = (cp.sum_squares(B.T @ act) + cp.sum_squares(cp.multiply(d, act))) / 100.0
-    obj = alpha.to_numpy() @ w - lam * risk - BUY_COST * cp.sum(buy)
     cons = [w >= 0, cp.sum(w) == 100.0, w <= cap * 100.0]
+    if te_max is None:
+        risk = (cp.sum_squares(B.T @ act) + cp.sum_squares(cp.multiply(d, act))) / 100.0
+        obj = alpha.to_numpy() @ w - lam * risk - BUY_COST * cp.sum(buy)
+    else:
+        obj = alpha.to_numpy() @ w - BUY_COST * cp.sum(buy)
+        dev = cp.hstack([B.T @ act, cp.multiply(d, act)])
+        cons.append(cp.norm(dev, 2) <= te_max * 100.0)
+    if floor is not None:
+        cons.append(cp.sum(w[names.get_indexer(floor[0])]) >= floor[1] * 100.0)
     if sell is not None:
         tx = tax.reindex(names).fillna(0.0).to_numpy()[held]
         tx = np.maximum(tx, -(BUY_COST + SELL_COST))
@@ -311,23 +343,28 @@ def solve_impact(
         cons.append(sell <= p[held])
     if kappa is not None:
         k = kappa.reindex(names).to_numpy() * 0.1
-        tb = cp.Variable(n)
-        cons.append(cp.PowCone3D(tb, np.ones(n), buy, 2.0 / 3.0))
-        obj = obj - k @ tb
+        tb = cp.Variable(len(can))
+        cons.append(cp.PowCone3D(tb, np.ones(len(can)), buy_can, 2.0 / 3.0))
+        obj = obj - k[can] @ tb
         if sell is not None:
             ts = cp.Variable(len(held))
             cons.append(cp.PowCone3D(ts, np.ones(len(held)), sell, 2.0 / 3.0))
             obj = obj - k[held] @ ts
     prob = cp.Problem(cp.Maximize(obj), cons)
+    seen: list[str] = []
     for k_try, opts in enumerate(SOLVER_TRIES):
         try:
             prob.solve(solver=cp.CLARABEL, warm_start=k_try == 0, **opts)
         except cp.error.SolverError:
+            seen.append("solver_error")
             continue
         if prob.status in ("optimal", "optimal_inaccurate"):
             break
+        seen.append(str(prob.status))
     else:
-        raise RuntimeError("最適化が、どの設定でも解けない")
+        if any(x.startswith("infeasible") for x in seen):
+            raise InfeasibleError(f"条件を満たす解が無い（{seen}）")
+        raise RuntimeError(f"最適化が、どの設定でも解けない（{seen}）")
     out = np.clip(np.asarray(w.value), 0.0, None)
     return pd.Series(out / out.sum(), index=names)
 
@@ -974,6 +1011,7 @@ def panel_net(
 __all__ = [
     "CAPACITY_AUM",
     "ImpactSpec",
+    "InfeasibleError",
     "build_many",
     "calibrated_ic",
     "check_saved",

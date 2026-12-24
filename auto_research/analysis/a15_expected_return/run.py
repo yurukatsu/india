@@ -67,13 +67,9 @@ def zscore(panel: pd.DataFrame) -> pd.DataFrame:
         >>> z.std(axis=1).round(6).eq(1).all()  # doctest: +SKIP
         True
     """
+    # cs_pct は (順位 − 0.5) / n なので、両端とも 0 と 1 にならない
     pct = cs_pct(panel)
-    n = pct.notna().sum(axis=1)
-    # 順位 / n を (順位 − 0.5) / n にずらし、上端が無限大になるのを避ける
-    mid = pct.sub(0.5 / n.where(n > 0), axis=0)
-    z = pd.DataFrame(
-        norm.ppf(mid.clip(1e-4, 1 - 1e-4)), index=pct.index, columns=pct.columns
-    )
+    z = pd.DataFrame(norm.ppf(pct), index=pct.index, columns=pct.columns)
     return z.sub(z.mean(axis=1), axis=0).div(z.std(axis=1), axis=0)
 
 
@@ -524,8 +520,13 @@ def forecasts(
     }
 
 
-def calibrate(mu: pd.DataFrame, ks: Sequence[int]) -> dict[str, float]:
-    """期待リターンと実現リターンが合うかを測る（:data:`CALIB_START` から）。
+def calibrate(
+    mu: pd.DataFrame,
+    ks: Sequence[int],
+    start: pd.Timestamp | None = None,
+    min_n: int = 100,
+) -> dict[str, float]:
+    """期待リターンと実現リターンが合うかを測る（``start`` から。既定は :data:`CALIB_START`）。
 
     月ごとの平均を引いた実現リターン（年率）を、期待リターンにまとめて回帰する。t はリターンの月でまとめた
     （クラスター）標準誤差による。
@@ -533,6 +534,8 @@ def calibrate(mu: pd.DataFrame, ks: Sequence[int]) -> dict[str, float]:
     Args:
         mu (pd.DataFrame): スコア月 × 銘柄の期待リターン（年率、小数）。
         ks (Sequence[int]): 確かめる先の月数。
+        start (pd.Timestamp | None): 最初のスコア月。``None`` なら :data:`CALIB_START`。
+        min_n (int): 1 か月に要る銘柄数（足りない月は数えない）。
 
     Returns:
         dict[str, float]: ``slope``（1 なら大きさが合っている）、``slope_t0``（0 との差の t）、``slope_t1``
@@ -545,7 +548,7 @@ def calibrate(mu: pd.DataFrame, ks: Sequence[int]) -> dict[str, float]:
     r = _returns()
     R = r.to_numpy(dtype=float) * 12.0
     U = _aligned(mu, r)
-    first = r.index.get_indexer([CALIB_START])[0]
+    first = r.index.get_indexer([start or CALIB_START])[0]
     num: dict[int, float] = {}
     den: dict[int, float] = {}
     ic, pred, real, ls = [], [], [], {}
@@ -555,7 +558,7 @@ def calibrate(mu: pd.DataFrame, ks: Sequence[int]) -> dict[str, float]:
             if s < first:
                 continue
             ok = np.isfinite(U[s]) & np.isfinite(R[i])
-            if ok.sum() < 100:
+            if ok.sum() < min_n:
                 continue
             u = U[s][ok] - U[s][ok].mean()
             y = R[i][ok] - R[i][ok].mean()

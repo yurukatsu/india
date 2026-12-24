@@ -1,8 +1,8 @@
 ,value
-n_strategies,61.0
+n_strategies,65.0
 n_months,156.0
 n_splits,924.0
-pbo,0.36904761904761907
-is_best_mean,10.648731141501663
-oos_of_chosen_mean,6.175475813794106
-oos_median_mean,6.852564489608992
+pbo,0.38311688311688313
+is_best_mean,10.670367858096737
+oos_of_chosen_mean,6.112618140122777
+oos_median_mean,6.812384598069463

@@ -94,6 +94,10 @@ PANEL_FILES: tuple[str, ...] = (
     "t060_month_block_bagging/output/versions.csv",
     "t061_forecast_disagreement/output/versions.csv",
     "t062_three_philosophies/output/panel_net250.csv",
+    "t063_er_optimizer_large/output/panel.csv",
+    "t064_er_optimizer_mid/output/panel.csv",
+    "t065_er_optimizer_gross/output/panel.csv",
+    "t066_er_optimizer_sleeve/output/panel.csv",
     "analysis/a12_seed_noise/output/groups.csv",
 )
 
