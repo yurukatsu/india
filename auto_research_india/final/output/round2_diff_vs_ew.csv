@@ -1,0 +1,5 @@
+,diff,diff_t,n
+dev_at_excess,3.3729,2.0791,156.0
+holdout_at_excess,1.1907,0.8938,54.0
+dev_at_excess_rs,2.9853,1.7432,156.0
+holdout_at_excess_rs,1.1907,0.8938,54.0

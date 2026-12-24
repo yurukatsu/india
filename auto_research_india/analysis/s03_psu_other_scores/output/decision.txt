@@ -1,0 +1,2 @@
+entry: wins=8/9 mean_diff=0.5171 pass=True
+subst: wins=9/9 mean_diff=0.5714 pass=True

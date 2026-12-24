@@ -1,0 +1,12 @@
+,value
+rank_corr,0.7031
+q5_n,61.6346
+q5_overlap,0.7148
+q5_swapped,17.6795
+avoid_share_rank,0.2709
+avoid_share_main,0.0164
+hold_share_rank,0.0612
+hold_share_main,0.1223
+hold_entered,4.4615
+avoid_union,79.2756
+held_overlap,0.7177

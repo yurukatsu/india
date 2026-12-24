@@ -1,0 +1,7 @@
+pair,name,n_months,q5_ew,q5_ew_t,q5_ew_sec,q5_ew_sec_t,q5_ew_size,q5_ew_size_t,ls,ls_t
+hier:peer_rev,hier:peer_rev,92,6.8218,2.85,3.1363,1.8071,5.8407,2.8557,4.5829,1.2562
+hier:peer_rev,hier:gics_rev,92,2.5334,0.9469,1.0713,0.4775,2.9571,1.376,4.6371,1.0881
+hier:peer_mom12,hier:peer_mom12,92,1.6769,0.7242,1.3852,0.8362,2.9563,1.3172,3.0646,0.9069
+hier:peer_mom12,hier:gics_mom12,92,2.4986,0.8394,1.46,0.7494,2.2793,0.8623,4.9441,0.9181
+x:psu_rival_rbics,x:psu_rival_rbics,90,1.1496,0.3012,1.1812,0.4813,1.7804,0.4028,,
+x:psu_rival_rbics,x:psu_rival_gics,90,-2.6552,-0.7139,0.6177,0.2251,-2.2018,-0.5741,,

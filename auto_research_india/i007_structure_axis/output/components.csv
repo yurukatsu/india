@@ -1,0 +1,13 @@
+name,scan,kind,sign,verdict,dev_q5_ew,dev_q5_ew_t,dev_lo_vs_ew,dev_alpha_ref_t,dev_corr_b,exploratory,in_main,in_with_exploratory,in_rank_only,max_corr,max_corr_with
+ev:lc_hit,s06_event_standalone,flag,-1,strong,81.5726,4.9017,0.673,4.267,-0.105,False,True,True,False,0.4605,ev:uc_hit
+ev:uc_hit,s06_event_standalone,flag,-1,strong,30.0933,3.2724,0.087,3.2155,-0.0851,False,True,True,False,0.4605,ev:lc_hit
+ret:lc_12m,s07_retail_standalone,flag,-1,strong,15.7552,3.1633,0.4676,2.3189,-0.0045,False,True,True,False,0.6029,ret:uc_12m
+tax:st_gain,s07_retail_standalone,rank,1,pass,4.3574,2.9221,1.1982,-0.5661,0.4094,False,True,True,True,0.1127,hier:peer_rev
+hier:peer_rev,s05_hier_standalone,rank,1,pass,6.8218,2.85,1.9036,1.3033,0.0437,False,True,True,True,0.1127,tax:st_gain
+own:psu_xfin,s04_own_standalone,flag,-1,pass,8.8752,2.6635,0.3611,4.3904,-0.0549,True,False,True,False,0.2316,own:mps
+ev:news_up,s06_event_standalone,flag,1,pass,9.628,2.5853,,1.581,-0.0075,False,True,True,False,0.0639,tax:st_gain
+ev:neg_any,s06_event_standalone,flag,-1,pass,4.8185,2.4105,0.23,2.2418,0.0091,True,False,True,False,0.5171,ev:prom_cut
+ev:prom_cut,s06_event_standalone,flag,-1,pass,5.8038,2.3648,0.1107,2.2314,0.0004,False,True,True,False,0.6972,own:prom_sell3
+ret:uc_12m,s07_retail_standalone,flag,-1,pass,8.2251,2.297,0.3964,1.5754,0.0322,False,True,True,False,0.6029,ret:lc_12m
+own:mps,s04_own_standalone,flag,-1,pass,4.9881,2.226,0.2854,2.0013,-0.0187,False,True,True,False,0.2316,own:psu_xfin
+own:prom_sell3,s04_own_standalone,flag,-1,pass,5.032,2.1126,0.0956,2.5014,0.0179,False,True,True,False,0.6972,ev:prom_cut

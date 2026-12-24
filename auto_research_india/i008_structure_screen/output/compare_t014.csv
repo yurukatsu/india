@@ -1,0 +1,5 @@
+,dev_at_excess,dev_at_excess_t,dev_diff_parent,dev_diff_parent_t,dev_sub_wins,dev_diff_parent_rs,dev_diff_parent_rs_t,dev_sub_wins_rs
+ideal,2.159,0.5906,-5.5833,-1.5822,0.0,-5.3587,-1.5954,0.0
+circuit_only,1.7085,0.4594,-6.0338,-1.6759,0.0,-5.6527,-1.6266,0.0
+holder_only,1.8703,0.4952,-5.872,-1.5857,0.0,-5.6722,-1.5947,0.0
+main,2.0653,0.5627,-5.677,-1.6025,0.0,-5.4525,-1.6164,0.0
