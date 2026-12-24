@@ -199,7 +199,24 @@ def composite(names: list[str], table: pd.DataFrame) -> pd.DataFrame:
     Examples:
         >>> s = composite(["own:psu", "ret:hi52"], load_scans())  # doctest: +SKIP
     """
-    parts = [signed_pct(spec_of(n, table)) for n in names]
+    return composite_specs([spec_of(n, table) for n in names])
+
+
+def composite_specs(specs: list[sa.Spec]) -> pd.DataFrame:
+    """Spec の一覧から、向きをそろえたパーセンタイルの等ウェイト平均を作る（:func:`composite` の本体）。
+
+    走査の表に無いシグナル（データの出どころを替えた版など）を部品にするときに使う。
+
+    Args:
+        specs (list[sa.Spec]): 部品。
+
+    Returns:
+        pd.DataFrame: スコア月 × 銘柄の合成スコア（0〜1、どの部品も無い銘柄は NaN）。
+
+    Examples:
+        >>> s = composite_specs([spec_of("own:mps", load_scans())])  # doctest: +SKIP
+    """
+    parts = [signed_pct(sp) for sp in specs]
     stack = np.stack([p.to_numpy(dtype=float) for p in parts])
     cnt = np.isfinite(stack).sum(axis=0)
     avg = np.where(cnt > 0, np.nansum(stack, axis=0) / np.maximum(cnt, 1), np.nan)

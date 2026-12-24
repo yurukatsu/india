@@ -146,3 +146,14 @@
 | --- | --- | --- | --- |
 | `comp_ew_90_d12invstneg_10` | 90% | 10% | 200907〜202607 |
 | `comp_ew_80_d12invstneg_20` | 80% | 20% | 200907〜202607 |
+
+## `two_axis_s`（二軸 + S）
+
+`auto_research_india` の i011 の本命。`sleeve_a`・`sleeve_b`・構造の軸 S（i007）・`sleeve_d` を各月の構成銘柄内のパーセンタイルにして
+`1 : 0.5 : 0.5 : 1` で加重平均し、Blom 正規スコアにしたもの。`auto_research_india/bax_export/run.py` で生成。
+作り方・封印の扱い・部品の欠けは `auto_research_india/bax_export/README.md`。
+
+| スコア | 部品の重み（a : b : S : d） | 期間 |
+| --- | --- | --- |
+| `two_axis_s` | 1 : 0.5 : 0.5 : 1 | 200801〜202607 |
+| `two_axis_s_r3` | 1 : 0.5 : 0.5 : 1（S の `hier:peer_rev` を `core/rev3r` から作り直した版。2025-12 以降の欠けが無い） | 200801〜202607 |
