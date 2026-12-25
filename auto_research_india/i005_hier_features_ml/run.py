@@ -1,6 +1,6 @@
 """i005: 事業階層（hierarchy）から作った特徴量 10 本を、t014 の学習（リッジ × LightGBM）に加える。
 
-hierarchy データ（RBICS の事業セグメント別売上）は、GICS より細かく、複数事業の企業の中身まで分かる。そこから
+hierarchy データ（事業セグメント別売上）は、GICS より細かく、複数事業の企業の中身まで分かる。そこから
 「経済的な同業」を事業構成のコサイン類似度で定義し、次の特徴量を作った（``common/structure.py``）:
 
 - 経済的な同業のモメンタム（12-1、6-1 か月）と予想改訂（``hier:peer_mom12`` / ``peer_mom6`` / ``peer_rev``）
@@ -38,7 +38,7 @@ TRIAL = "i005"
 NAME = "hier_features_ml"
 PARENT = "t014"
 SUMMARY = (
-    "t014 の 195 本に、事業階層（RBICS の事業構成の類似度）から作った経済的な同業のモメンタム・予想改訂、"
+    "t014 の 195 本に、事業階層（hierarchy の事業構成の類似度）から作った経済的な同業のモメンタム・予想改訂、"
     "GICS 分類とのずれ、国営企業との競合度の 10 本を加えて、リッジ × LightGBM を学習する。組み方は t014 と同じ"
 )
 OUT = Path(__file__).resolve().parent / "output"

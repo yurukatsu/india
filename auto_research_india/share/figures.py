@@ -718,12 +718,12 @@ def fig_signal_quantiles() -> None:
 
 
 def fig_gics() -> None:
-    """⑩の同業を、RBICS の売上構成で決めた版と GICS 産業で決めた版の比較（累積の超過と 5 分位）。"""
+    """⑩の同業を、FactSet Hierarchy の売上構成で決めた版と GICS 産業で決めた版の比較（累積の超過と 5 分位）。"""
     m = read("signal_gics_monthly", index_col=0, parse_dates=True)
     q = read("signal_gics_quantiles", index_col=0)
     stat = read("signal_gics", index_col=0)
     series = {
-        "rbics": ("Sales mix (FactSet RBICS)", BUY),
+        "hierarchy": ("Sales mix (FactSet Hierarchy)", BUY),
         "gics": ("GICS industry", "#f47230"),
     }
     panels = {"ew": ("vs EW", "q5_ew"), "sector": ("Within sector", "q5_ew_sec")}

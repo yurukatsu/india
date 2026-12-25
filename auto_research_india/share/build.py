@@ -20,7 +20,7 @@
 ``factor_pairs.csv``（10 シグナルを足す前後の、同じ月どうしの差）、
 ``signal_summary.csv``（10 シグナル）、``signal_quantiles.csv``（連続値の 2 本の分位）、``signal_checks.csv``（注意書きに使う内訳）、
 ``signal_misc.csv``（重なり・割合・2 本だけの版との差）、``signal_counts.csv``（点灯した銘柄数の推移）、
-``signal_gics.csv``・``signal_gics_diff.csv``（⑩の同業を RBICS の売上構成で決めた版と、GICS 産業で決めた版の比較）、
+``signal_gics.csv``・``signal_gics_diff.csv``（⑩の同業を FactSet Hierarchy の売上構成で決めた版と、GICS 産業で決めた版の比較）、
 ``signal_gics_monthly.csv``・``signal_gics_quantiles.csv``（同じ比較の、月次の超過と分位）、
 ``market_parts.csv``・``market_pairs.csv``・``market_groups.csv``・``market_misc.csv``・``market_quantiles_monthly.csv``
 （market を作る 2 つの素材の成績、足す効果、含み益・含み損の別、重なりと作り直しの確認、分位の月次リターン）、
@@ -631,14 +631,14 @@ def sector_quintiles(score: pd.DataFrame) -> pd.DataFrame:
 
 
 def gics_tables() -> dict[str, pd.DataFrame]:
-    """⑩の同業の決め方を、RBICS の売上構成と GICS 産業（6 桁）で比べる。
+    """⑩の同業の決め方を、FactSet Hierarchy の売上構成と GICS 産業（6 桁）で比べる。
 
     元の値（``rev3r``）と月は同じで、同業の決め方だけを変える。GICS の版は自社を除く平均なので、同じ産業の中では
     自社の改訂の悪い銘柄ほど高く出る。その影響を見るため、自社を含む平均（``gics_incl``）と、自社の改訂の順位で
     説明できる分を除いた版（``*_ex_own``）も並べる。``*_common`` は両方に値のある銘柄だけの版。
 
     Returns:
-        dict[str, pd.DataFrame]: ``signal_gics`` → 版 × 指標、``signal_gics_diff`` → RBICS − GICS の同じ月どうしの差、
+        dict[str, pd.DataFrame]: ``signal_gics`` → 版 × 指標、``signal_gics_diff`` → Hierarchy − GICS の同じ月どうしの差、
         ``signal_gics_monthly`` → 主な 2 版の上位 20% の月次の超過（小数。``ew`` = 対 EW、``sector`` = 同じセクター内）、
         ``signal_gics_quantiles`` → 主な 2 版の分位ごとの超過の平均（%/年）。
 
@@ -657,12 +657,12 @@ def gics_tables() -> dict[str, pd.DataFrame]:
     industry = (code // 100).where(mem)
     both = rb.notna() & gi.notna()
     versions = {
-        "rbics": rb,
+        "hierarchy": rb,
         "gics": gi,
         "gics_incl": industry_mean(own, industry),
-        "rbics_common": rb.where(both),
+        "hierarchy_common": rb.where(both),
         "gics_common": gi.where(both),
-        "rbics_ex_own": rank_residual(rb, own),
+        "hierarchy_ex_own": rank_residual(rb, own),
         "gics_ex_own": rank_residual(gi, own),
     }
     valid = window(rb.notna().sum(axis=1) >= sa.MIN_VALID)
@@ -708,14 +708,14 @@ def gics_tables() -> dict[str, pd.DataFrame]:
         for k, f in frames.items()
     }
     pairs = (
-        ("rbics", "gics"),
-        ("rbics", "gics_incl"),
-        ("rbics_common", "gics_common"),
-        ("rbics_ex_own", "gics_ex_own"),
+        ("hierarchy", "gics"),
+        ("hierarchy", "gics_incl"),
+        ("hierarchy_common", "gics_common"),
+        ("hierarchy_ex_own", "gics_ex_own"),
     )
     diff = {f"{a} - {b}": stats(frames[a] - frames[b]) for a, b in pairs}
     monthly, quantiles = {}, {}
-    for k in ("rbics", "gics"):
+    for k in ("hierarchy", "gics"):
         f = sa.rank_frame(versions[k]).loc[months]
         qs = {f"q{i}": f[f"q{i}"] - f["ew"] for i in range(1, sa.N_Q + 1)}
         sec = sector_quintiles(versions[k]).loc[months]

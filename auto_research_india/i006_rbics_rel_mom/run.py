@@ -40,7 +40,7 @@ TRIAL = "i006"
 NAME = "rbics_rel_mom"
 PARENT = "t014"
 SUMMARY = (
-    "t014 のパーセンタイル 0.8 に、事業構成（hierarchy の RBICS L4）の類似度で決めた同業に対する自社の"
+    "t014 のパーセンタイル 0.8 に、事業構成（hierarchy の L4）の類似度で決めた同業に対する自社の"
     "12-1 か月の相対モメンタムのパーセンタイル 0.2 を混ぜる（事業構成の無い 2013-06 以前は t014 だけ）"
 )
 OUT = Path(__file__).resolve().parent / "output"
@@ -48,7 +48,7 @@ KW = {"enter": 0.9, "exit": 0.7, "rebalance": "drift"}
 
 
 def relative_momentum() -> dict[str, pd.DataFrame]:
-    """同業に対する相対モメンタム（RBICS の類似度の同業と、GICS 産業の同業）。
+    """同業に対する相対モメンタム（hierarchy の類似度の同業と、GICS 産業の同業）。
 
     Returns:
         dict[str, pd.DataFrame]: ``rbics`` / ``gics`` → スコア月 × 銘柄（自社 − 同業、対数でない 12-1 か月リターン）。

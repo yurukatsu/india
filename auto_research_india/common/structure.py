@@ -18,7 +18,7 @@
 | ``own:prom_buy`` / ``own:prom_sell`` | プロモーターの 12 か月変化 ≥ +1 / ≤ −1（%pt） | 内部者の売買の情報 |
 | ``own:churn24`` | 過去 24 か月で戦略保有が変わった月数 | 保有構成の不安定さ（供給イベントの多さ） |
 
-事業階層（FactSet の hierarchy データ = RBICS の事業セグメント別売上、年次、月末スナップショット）:
+事業階層（FactSet の hierarchy データ = 事業セグメント別売上、年次、月末スナップショット）:
 
 | 名前 | 定義 | 仮説 |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ def _build_composition(level: int) -> pd.DataFrame:
     :data:`MAX_REPORT_AGE` か月以内の最新レポート、BID は月ごとの対応表）。封印に合わせて最終スコア月まで。
 
     Args:
-        level (int): RBICS の階層。
+        level (int): hierarchy の階層。
 
     Returns:
         pd.DataFrame: 列 ``month``（月末）、``bid``、``node``、``w``（BID ごとに合計 1）。
@@ -202,7 +202,7 @@ def composition(level: int = HIER_LEVEL) -> pd.DataFrame:
     """事業構成（キャッシュつき）。
 
     Args:
-        level (int): RBICS の階層。
+        level (int): hierarchy の階層。
 
     Returns:
         pd.DataFrame: 列 ``month``、``bid``、``node``、``w``。
@@ -230,7 +230,7 @@ def similarity(
     Args:
         month (pd.Timestamp): スコア月。
         members (pd.Index): その月のユニバース構成銘柄。
-        level (int): RBICS の階層。
+        level (int): hierarchy の階層。
 
     Returns:
         pd.DataFrame: 銘柄 × 銘柄の類似度（事業構成のある銘柄だけ）。

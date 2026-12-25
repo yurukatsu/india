@@ -9,7 +9,7 @@
 - ``standalone.csv``: 1 行 1 シグナルの指標と判定（:func:`standalone.save_scan`）
 - ``standalone_monthly.pkl``: 月次系列（git 管理外）
 - ``coverage.csv``: 値の分布の診断（有効な月・銘柄数・有利な側の端の同順位・フラグの数。リターンは使わない）
-- ``same_period.csv``: RBICS の同業の版と GICS の同業の版を、前者の有効な月だけで比べた ``q5_ew``
+- ``same_period.csv``: hierarchy の同業の版と GICS の同業の版を、前者の有効な月だけで比べた ``q5_ew``
 - ``checks.csv``（検証で追加、判定には使わない）: ``q5_ew`` を「値のある銘柄の EW − ユニバース EW」（被覆の効果）と
   「値のある銘柄の中での選択」に分けたもの、1 か月古いシグナルの ``q5_ew``（:func:`coverage_checks`）
 - ``freshness.csv``（同上）: ``hier:peer_rev`` の効果が、同業の予想改訂と事業構成のどちらの新しさから来るか
@@ -33,7 +33,7 @@ from auto_research_india.common import sig_hier, structure
 from auto_research_india.common import standalone as sa
 
 OUT = Path(__file__).resolve().parent / "output"
-#: 同じ月で比べる組（RBICS の同業の版, GICS の同業の版）
+#: 同じ月で比べる組（hierarchy の同業の版, GICS の同業の版）
 SAME_PERIOD_PAIRS: list[tuple[str, str]] = [
     ("hier:peer_rev", "hier:gics_rev"),
     ("hier:peer_mom12", "hier:gics_mom12"),
@@ -149,7 +149,7 @@ def same_period(
     monthly: dict[str, pd.DataFrame],
     pairs: list[tuple[str, str]] | None = None,
 ) -> pd.DataFrame:
-    """hierarchy（RBICS）の同業で作ったシグナルと GICS の同業の版を、前者の有効な月だけで比べる。
+    """hierarchy の同業で作ったシグナルと GICS の同業の版を、前者の有効な月だけで比べる。
 
     GICS の版は全期間あるので、結果の表では期間が違う。同じ月にそろえて、事業構成で同業を決める意味があったかを見る
     （新しいシグナルではなく、保存した月次系列の集計）。
