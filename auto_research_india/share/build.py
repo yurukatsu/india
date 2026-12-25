@@ -24,7 +24,7 @@
 ``market_parts.csv``・``market_pairs.csv``・``market_groups.csv``・``market_misc.csv``・``market_quantiles_monthly.csv``
 （market を作る 2 つの素材の成績、足す効果、含み益・含み損の別、重なりと作り直しの確認、分位の月次リターン）、
 ``cgo_sides.csv``・``cgo_sides_diff.csv``・``cgo_designs.csv``・``cgo_designs_diff.csv``（CGO を含み益・含み損に分けた成績と、
-market に入れる形の比較）、
+market に入れる形の比較）、``cgo_points.csv``（CGO の大きさごとの、全銘柄に付ける版と含み益だけの版の点）、
 ``growth_*.csv``（NOA などが減っている銘柄の成績）、``fundamentals_*.csv``・``revisions_*.csv``（材料ごとの成績、1 つ外したときの差、重なり、IC の持続、分位の月次リターン）
 
 実行: ``uv run python -m auto_research_india.share.build``（10 分ほど。``--part factors`` / ``signals`` / ``counts`` / ``gics`` /
@@ -869,6 +869,43 @@ def mean_t(x: pd.Series, scale: float = 1200.0) -> tuple[float, float]:
     return float(y.mean() * scale), float(newey_west_t(y, config.NW_LAGS))
 
 
+#: CGO の値の区切り（小数）と名前。0 で、含み益と含み損を分ける
+CGO_EDGES: list[float] = [-np.inf, -0.2, 0.0, 0.1, 0.2, 0.4, np.inf]
+CGO_BINS: list[str] = [
+    "< -20%",
+    "-20% to 0%",
+    "0% to 10%",
+    "10% to 20%",
+    "20% to 40%",
+    "> 40%",
+]
+
+
+def bin_means(level: pd.DataFrame, values: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """CGO の大きさで銘柄を分け、区分ごとに値を平均する（月ごとに平均してから、月の平均）。
+
+    Args:
+        level (pd.DataFrame): 月 × 銘柄の CGO（小数）。区間は「下限より大きく、上限以下」。
+        values (dict[str, pd.DataFrame]): 列名 → 同じ形の値。
+
+    Returns:
+        pd.DataFrame: :data:`CGO_BINS` × ``n_names``（銘柄数の月平均）と ``values`` の列。
+
+    Examples:
+        >>> lv = pd.DataFrame([[-0.5, 0.05, 0.08, 0.9]])
+        >>> t = bin_means(lv, {"x": pd.DataFrame([[1.0, 2.0, 4.0, 8.0]])})
+        >>> t.loc["0% to 10%"].tolist(), int(t["n_names"].sum())
+        ([2.0, 3.0], 4)
+    """
+    rows = {}
+    for name, lo, hi in zip(CGO_BINS, CGO_EDGES[:-1], CGO_EDGES[1:], strict=True):
+        m = (level > lo) & (level <= hi)
+        rows[name] = {"n_names": float(m.sum(axis=1).mean())} | {
+            k: float(v.where(m).mean(axis=1).mean()) for k, v in values.items()
+        }
+    return pd.DataFrame(rows).T.rename_axis("bin")
+
+
 def cgo_side_tables() -> dict[str, pd.DataFrame]:
     """CGO を全銘柄・含み益だけ・含み損だけに分けた成績と、market に入れる形を変えたときの成績。
 
@@ -879,7 +916,8 @@ def cgo_side_tables() -> dict[str, pd.DataFrame]:
 
     Returns:
         dict[str, pd.DataFrame]: ``cgo_sides``（片側ごと）、``cgo_sides_diff``（含み益 − 含み損）、
-        ``cgo_designs``（market の作り方ごと）、``cgo_designs_diff``（作り方どうしの差）。
+        ``cgo_designs``（market の作り方ごと）、``cgo_designs_diff``（作り方どうしの差）、``cgo_points``（CGO の大きさごとの、
+        全銘柄に付ける版と含み益だけの版の点。点は標準偏差 1 のスコア、``market_*`` は market の順位（0〜1））。
 
     Examples:
         >>> cgo_side_tables()["cgo_sides"]  # doctest: +SKIP
@@ -938,6 +976,18 @@ def cgo_side_tables() -> dict[str, pd.DataFrame]:
         pair = pd.concat([z_mom.stack(), score[k].stack()], axis=1)
         both = pair.mean(axis=1).unstack().reindex_like(mem)
         designs[f"momentum + {k}"] = blom_rows(both)
+    points = bin_means(
+        window(cgo),
+        {
+            "point_all": window(score["all"]),
+            "point_gain": window(score["gain"]),
+            "momentum": window(z_mom),
+            **{
+                f"market_{k}": window(designs[f"momentum + {k}"].rank(axis=1, pct=True))
+                for k in ("all", "gain")
+            },
+        },
+    )
     table, series = sa.scan(
         [sa.Spec(k, "share", v, sign=1) for k, v in designs.items()], n_jobs=4
     )
@@ -963,6 +1013,7 @@ def cgo_side_tables() -> dict[str, pd.DataFrame]:
         "cgo_sides_diff": pd.DataFrame(diff).T.rename_axis(["pair", "metric"]),
         "cgo_designs": pd.DataFrame(drows).T.rename_axis("design"),
         "cgo_designs_diff": pd.DataFrame(ddiff).T.rename_axis(["new", "old", "metric"]),
+        "cgo_points": points,
     }
 
 

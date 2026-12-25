@@ -280,3 +280,12 @@ def test_stock_contributions_add_up_to_the_excess() -> None:
     r = pd.DataFrame(rng.normal(0, 0.1, (3, 4)), columns=cols)
     c = year_review.contributions(wp, wb, r)
     pd.testing.assert_series_equal(c.sum(axis=1), ((wp - wb) * r).sum(axis=1) * 100)
+
+
+def test_cgo_bins_cover_every_value_once_and_split_at_zero() -> None:
+    """CGO の区分は、どの値もちょうど 1 つに入り、0 で含み益と含み損に分かれる。"""
+    level = pd.DataFrame([[-0.9, -0.2, -0.1, 0.0, 0.05, 0.1, 0.15, 0.4, 0.8, np.nan]])
+    t = build.bin_means(level, {"gain": (level > 0).astype(float)})
+    assert list(t.index) == list(build.CGO_BINS)
+    assert t["n_names"].sum() == level.notna().sum().sum()
+    assert t["gain"].tolist() == [0.0, 0.0, 1.0, 1.0, 1.0, 1.0]
