@@ -19,6 +19,7 @@ from auto_research_india.bax_export import (
     eval_rot,
     eval_rsk,
     eval_te,
+    holdings,
 )
 from auto_research_india.bax_export import run as bx
 
@@ -261,3 +262,37 @@ def test_brinson_selection_is_zero_when_holding_the_reference() -> None:
     e = brinson.brinson_effects(wp, c["wb"], c["r"], c["univ"], c["size"])
     assert e["selection"].abs().max() < 1e-12
     assert e["allocation"].abs().max() > 1e-6
+
+
+def _held_example() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """2 か月 × 4 銘柄の、保有・セクター・サイズの例。
+
+    Returns:
+        tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]: ウェイト、GICS（2 桁）、サイズ。
+    """
+    idx = pd.to_datetime(["2015-01-31", "2015-02-28"])
+    held = pd.DataFrame(
+        [[0.6, 0.3995, 0.0005, np.nan], [0.5, 0.0, 0.00005, 0.49995]],
+        index=idx,
+        columns=list("ABCD"),
+    )
+    gics = pd.DataFrame([[40, 40, 45, 10]] * 2, index=idx, columns=held.columns)
+    size = pd.DataFrame([[1, 3, 3, 2]] * 2, index=idx, columns=held.columns)
+    return held, gics, size
+
+
+def test_count_holdings_adds_up_and_keeps_empty_groups() -> None:
+    """銘柄数の合計は 0.01% を超える保有の数と一致し、保有の無い区分も 0 で残る。"""
+    held, gics, size = _held_example()
+    c = holdings.count_holdings(held, gics, size)
+    assert len(c) == 2 * len(brinson.SECTORS) * len(brinson.SIZES)
+    assert c.groupby("date")["n_names"].sum().tolist() == [3, 2]
+    assert c.groupby("date")["n_over_10bp"].sum().tolist() == [2, 2]
+    assert c.groupby("date")["weight"].sum().tolist() == pytest.approx([1.0, 0.99995])
+
+
+def test_count_holdings_rejects_names_without_a_group() -> None:
+    """保有しているのに区分の無い銘柄があれば、黙って落とさずに止める。"""
+    held, gics, size = _held_example()
+    with pytest.raises(ValueError, match="区分の無い"):
+        holdings.count_holdings(held, gics, size.astype(float).replace(3.0, np.nan))

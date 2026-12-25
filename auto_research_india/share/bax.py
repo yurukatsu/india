@@ -1,7 +1,7 @@
 """共有資料の 6 本目（最適化 = bax の結果）の表と図を作る。
 
 数字は ``bax_export/output/`` の評価（:mod:`auto_research_india.bax_export` の ``eval_elements``・``eval_rot``・``eval_te``・
-``eval_rsk``・``eval_final``・``brinson``）をそのまま使い、スコアの名前を資料の名前（:data:`NAMES`）に直してまとめる。
+``eval_rsk``・``eval_final``・``brinson``・``holdings``）をそのまま使い、スコアの名前を資料の名前（:data:`NAMES`）に直してまとめる。
 
 制約の調整（TE・スタイル・回転率）は、最初の設定（:data:`START_SETTING`）から 1 つずつ動かしたもの。
 
@@ -12,7 +12,9 @@
   ``bax_monthly.csv``（月次の超過）、``bax_size.csv``（Size の傾きの推移）、``bax_groups.csv``（国営企業などの持ち高）、
   ``bax_constraints.csv``（制約に当たる頻度）、``bax_overlap.csv``・``bax_corr.csv``（保有の重なりと、超過の相関）、
   ``bax_compare_monthly.csv``・``bax_compare_yearly.csv``（設定やスコアの形を変えた版の、月次と年ごとの超過）、
-  ``bax_brinson_totals.csv``・``bax_brinson_groups.csv``・``bax_brinson_yearly.csv``（GICS とサイズの Brinson 型の要因分解）
+  ``bax_brinson_totals.csv``・``bax_brinson_groups.csv``・``bax_brinson_yearly.csv``（GICS とサイズの Brinson 型の要因分解）、
+  ``bax_holdings.csv``（``india`` の保有銘柄数とウェイト。月末 × セクター × サイズ）・``bax_holdings_yearly.csv``（年末の銘柄数）・
+  ``bax_holdings_mean.csv``（期間ごとの平均）
 - ``docs/share/fig/``: ``bax_*.png``
 
 実行: ``uv run python -m auto_research_india.share.bax``（数秒）
@@ -97,6 +99,19 @@ EFFECT_COLORS: dict[str, tuple[str, str]] = {
     "selection": ("Stock selection", "#2f5fa3"),
     "allocation": ("Size allocation", "#00a39a"),
     "inner_allocation": ("Sector allocation (within size)", "#e08a00"),
+}
+
+#: サイズの色（大型ほど濃い）
+SIZE_COLORS: dict[str, str] = {
+    "Large": "#4a2fb8",
+    "Mid": "#8f78ea",
+    "Small": "#b8abf0",
+}
+#: 保有銘柄数を平均する期間（保有の月末）。2022 年 1 月のリターンは 2021-12 末の保有から出るので、ここで分ける
+HOLD_PERIODS: dict[str, tuple[str, str]] = {
+    "all": ("2012-12-31", "2026-07-31"),
+    "to_2021_12": ("2012-12-31", "2021-12-31"),
+    "from_2022_01": ("2022-01-31", "2026-07-31"),
 }
 
 
@@ -308,6 +323,51 @@ def group_means() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def holding_rows(h: pd.DataFrame, value: str) -> pd.DataFrame:
+    """月末 × （合計、サイズ、セクター）の表にまとめる。
+
+    Args:
+        h (pd.DataFrame): ``date``・``sector``・``size`` と値の列を持つ表（``bax_holdings``）。
+        value (str): 足し上げる列（``n_names``・``n_over_10bp``・``weight``）。
+
+    Returns:
+        pd.DataFrame: 月末 × ``Total``・サイズ・セクター（元の表の並び順）。
+
+    Examples:
+        >>> h = pd.DataFrame({"date": ["d"] * 2, "sector": ["Energy", "Utilities"], "size": ["Large"] * 2, "n_names": [2, 3]})
+        >>> holding_rows(h, "n_names").iloc[0].to_dict()
+        {'Total': 5, 'Large': 5, 'Energy': 2, 'Utilities': 3}
+    """
+    parts = [h.groupby("date")[value].sum().rename("Total").to_frame()]
+    for k in ("size", "sector"):
+        x = h.pivot_table(index="date", columns=k, values=value, aggfunc="sum")
+        parts.append(x[list(h[k].unique())])
+    return pd.concat(parts, axis=1)
+
+
+def holding_tables() -> dict[str, pd.DataFrame]:
+    """``india`` の保有銘柄数の推移（月次）、年末の値、期間ごとの平均。
+
+    Returns:
+        dict[str, pd.DataFrame]: ``bax_holdings``（月末 × セクター × サイズ）、``bax_holdings_yearly``（区分 × 年末の銘柄数。最後の年は
+        最後の月末）、``bax_holdings_mean``（区分 × 期間の平均の銘柄数 ``n_*`` とウェイト ``w_*``（%）、直近の値 ``*_last``）。
+
+    Examples:
+        >>> holding_tables()["bax_holdings_yearly"].loc["Total"]  # doctest: +SKIP
+    """
+    h = pd.read_csv(OUT / "hold_counts.csv", parse_dates=["date"])
+    n, w = holding_rows(h, "n_names"), holding_rows(h, "weight") * 100
+    mean = {}
+    for k, (lo, hi) in HOLD_PERIODS.items():
+        mean[f"n_{k}"], mean[f"w_{k}"] = n.loc[lo:hi].mean(), w.loc[lo:hi].mean()
+    mean |= {"n_last": n.iloc[-1], "w_last": w.iloc[-1]}
+    return {
+        "bax_holdings": h,
+        "bax_holdings_yearly": n.groupby(n.index.year).last().T.rename_axis("group"),
+        "bax_holdings_mean": pd.DataFrame(mean).rename_axis("group"),
+    }
+
+
 def tables() -> dict[str, pd.DataFrame]:
     """資料に使う表をまとめる。
 
@@ -350,6 +410,7 @@ def tables() -> dict[str, pd.DataFrame]:
         "bax_size": size,
         "bax_compare_monthly": compare_monthly(),
         **brinson_tables(),
+        **holding_tables(),
     }
     out["bax_compare_yearly"] = yearly_sum(out["bax_compare_monthly"])
     for k in ("overlap", "corr"):
@@ -908,6 +969,82 @@ def fig_style_bound() -> None:
     save(fig, "bax_style_bound")
 
 
+def size_areas(ax: plt.Axes, d: pd.DataFrame) -> None:
+    """大型・中型・小型を下から積み上げた面を描く。
+
+    Args:
+        ax (plt.Axes): 描く先。
+        d (pd.DataFrame): 月末 × サイズ（``Large``・``Mid``・``Small``）。
+    """
+    base = np.zeros(len(d))
+    for k, c in SIZE_COLORS.items():
+        top = base + d[k].to_numpy(dtype=float)
+        ax.fill_between(d.index, base, top, color=c, linewidth=0, label=k)
+        ax.plot(d.index, top, color="white", linewidth=0.8)
+        base = top
+    ax.margins(x=0)
+    ax.set_ylim(0)
+    ax.grid(axis="x", visible=False)
+
+
+def fig_holdings() -> None:
+    """``india`` の保有銘柄数の推移。サイズ別（銘柄数とウェイト）と、セクター別（サイズで塗り分け）。"""
+    h = read("bax_holdings", parse_dates=["date"])
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.2))
+    for ax, value, scale, label in (
+        (axes[0], "n_names", 1.0, "Number of names"),
+        (axes[1], "weight", 100.0, "Portfolio weight (%)"),
+    ):
+        d = holding_rows(h, value)[list(SIZE_COLORS)] * scale
+        size_areas(ax, d)
+        mark_2022(ax)
+        ax.set_ylabel(label)
+        middle = d.iloc[-1].cumsum() - d.iloc[-1] / 2
+        for k, y in middle.items():
+            ax.annotate(
+                f"{k} {d[k].iloc[-1]:.0f}{'%' if value == 'weight' else ''}",
+                (d.index[-1], y),
+                xytext=(6, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=9,
+                annotation_clip=False,
+            )
+        if value == "n_names":
+            total = d.iloc[-1].sum()
+            ax.annotate(
+                f"Total {total:.0f}",
+                (d.index[-1], total),
+                xytext=(6, 2),
+                textcoords="offset points",
+                va="bottom",
+                fontsize=9,
+                fontweight="bold",
+                annotation_clip=False,
+            )
+    axes[1].set_ylim(0, 100)
+    fig.tight_layout(w_pad=3)
+    save(fig, "bax_holdings_size")
+
+    n = holding_rows(h, "n_names")
+    order = n[list(h["sector"].unique())].mean().sort_values(ascending=False).index
+    fig, axes = plt.subplots(3, 4, figsize=(12.4, 7.6), sharex=True, sharey=True)
+    for ax, s in zip(axes.flat, order, strict=False):
+        d = h[h["sector"] == s].pivot(index="date", columns="size", values="n_names")
+        size_areas(ax, d)
+        mark_2022(ax)
+        ax.set_title(s, fontsize=10.5, loc="left")
+        ax.set_title(f"avg {n[s].mean():.0f}", loc="right", fontsize=9, color=SUB)
+    axes.flat[-1].set_visible(False)
+    axes[1, 3].tick_params(labelbottom=True)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Number of names")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0, 1, 0.955))
+    fig.legend(handles, labels, loc="upper center", ncol=3)
+    save(fig, "bax_holdings_gics")
+
+
 def main() -> None:
     """表を書き出し、図を描く。"""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -926,6 +1063,7 @@ def main() -> None:
         fig_style_bound,
         fig_compare,
         fig_brinson,
+        fig_holdings,
     ):
         f()
 
