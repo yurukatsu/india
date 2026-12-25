@@ -717,6 +717,67 @@ def fig_signal_quantiles() -> None:
     save(fig, "signal_quantiles")
 
 
+def fig_gics() -> None:
+    """⑩の同業を、RBICS の売上構成で決めた版と GICS 産業で決めた版の比較（累積の超過と 5 分位）。"""
+    m = read("signal_gics_monthly", index_col=0, parse_dates=True)
+    q = read("signal_gics_quantiles", index_col=0)
+    stat = read("signal_gics", index_col=0)
+    series = {
+        "rbics": ("Sales mix (FactSet RBICS)", BUY),
+        "gics": ("GICS industry", "#f47230"),
+    }
+    panels = {"ew": ("vs EW", "q5_ew"), "sector": ("Within sector", "q5_ew_sec")}
+    fig, axes = plt.subplots(2, 2, figsize=(11.8, 7.4), sharey="row")
+    for j, (key, (title, col)) in enumerate(panels.items()):
+        top, low = axes[0, j], axes[1, j]
+        cum = pd.DataFrame({k: m[f"{k}|{key}"] for k in series}).cumsum() * 100
+        cum.index = cum.index + pd.offsets.MonthEnd(1)
+        cum = pd.concat(
+            [pd.DataFrame(0.0, index=[m.index[0]], columns=cum.columns), cum]
+        )
+        top.axhline(0, color=SUB, linewidth=0.8)
+        for k, (label, c) in series.items():
+            top.plot(cum.index, cum[k], color=c, linewidth=2, label=label)
+        for k, y in spread(cum.iloc[-1], 9).items():
+            top.annotate(
+                f"{signed(stat.loc[k, col])}%/yr\n(t {signed(stat.loc[k, col + '_t']).lstrip('+')})",
+                (cum.index[-1], y),
+                xytext=(6, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=9,
+                annotation_clip=False,
+            )
+        top.set_title(f"Top 20%, {title[0].lower() + title[1:]}")
+        top.margins(x=0.01)
+        top.grid(axis="x", visible=False)
+        low.axhline(0, color=SUB, linewidth=0.8)
+        for i, (k, (_, c)) in enumerate(series.items()):
+            ys = q.loc[f"{k}|{key}", Q_COLS].to_numpy(dtype=float)
+            xs = np.arange(len(Q_COLS)) + (i - 0.5) * 0.4
+            low.bar(xs, ys, 0.37, color=c)
+            for x, y in zip(xs, ys, strict=True):
+                low.annotate(
+                    signed(y),
+                    (x, y),
+                    xytext=(0, 3 if y >= 0 else -3),
+                    textcoords="offset points",
+                    ha="center",
+                    va="bottom" if y >= 0 else "top",
+                    fontsize=8.5,
+                )
+        low.set_xticks(range(len(Q_COLS)), [c.upper() for c in Q_COLS])
+        low.set_title(f"Quintiles, {title[0].lower() + title[1:]}")
+        low.grid(axis="x", visible=False)
+        low.margins(y=0.12)
+    axes[0, 0].set_ylabel("Cumulative excess return (%)")
+    axes[1, 0].set_ylabel("Excess return (%/yr)")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0, 1, 0.955), w_pad=2, h_pad=2)
+    fig.legend(handles, labels, loc="upper center", ncol=2)
+    save(fig, "signal_gics")
+
+
 def main() -> None:
     """すべての図を描く。"""
     for f in (
@@ -733,6 +794,7 @@ def main() -> None:
         fig_signals,
         fig_signal_counts,
         fig_signal_quantiles,
+        fig_gics,
     ):
         f()
     print(sorted(p.name for p in FIG_DIR.glob("*.png")))

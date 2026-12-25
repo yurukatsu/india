@@ -21,6 +21,7 @@
 ``signal_summary.csv``（10 シグナル）、``signal_quantiles.csv``（連続値の 2 本の分位）、``signal_checks.csv``（注意書きに使う内訳）、
 ``signal_misc.csv``（重なり・割合・2 本だけの版との差）、``signal_counts.csv``（点灯した銘柄数の推移）、
 ``signal_gics.csv``・``signal_gics_diff.csv``（⑩の同業を RBICS の売上構成で決めた版と、GICS 産業で決めた版の比較）、
+``signal_gics_monthly.csv``・``signal_gics_quantiles.csv``（同じ比較の、月次の超過と分位）、
 ``market_parts.csv``・``market_pairs.csv``・``market_groups.csv``・``market_misc.csv``・``market_quantiles_monthly.csv``
 （market を作る 2 つの素材の成績、足す効果、含み益・含み損の別、重なりと作り直しの確認、分位の月次リターン）、
 ``cgo_sides.csv``・``cgo_sides_diff.csv``・``cgo_designs.csv``・``cgo_designs_diff.csv``（CGO を含み益・含み損に分けた成績と、
@@ -582,6 +583,53 @@ def rank_residual(y: pd.DataFrame, z: pd.DataFrame) -> pd.DataFrame:
     return a - b.mul((a * b).sum(axis=1) / (b**2).sum(axis=1), axis=0)
 
 
+def between_share(score: pd.DataFrame, group: pd.DataFrame) -> pd.Series:
+    """順位のばらつき（分散）のうち、グループの間の差で決まる割合（1 なら、同じグループの銘柄は全部同じ順位）。
+
+    Args:
+        score (pd.DataFrame): 月 × 銘柄。
+        group (pd.DataFrame): 同じ形のグループ番号（産業など）。
+
+    Returns:
+        pd.Series: 月 → 割合（0〜1）。
+
+    Examples:
+        >>> g = pd.DataFrame([[1, 1, 2, 2]])
+        >>> between_share(pd.DataFrame([[1.0, 1.0, 5.0, 5.0]]), g).tolist()
+        [1.0]
+        >>> between_share(pd.DataFrame([[1.0, 5.0, 1.0, 5.0]]), g).tolist()
+        [0.0]
+    """
+    rank = score.where(group.notna()).rank(axis=1)
+    within = rank - industry_mean(rank, group)
+    return 1 - within.var(axis=1) / rank.var(axis=1)
+
+
+def sector_quintiles(score: pd.DataFrame) -> pd.DataFrame:
+    """同じセクターの中で 5 等分したときの、分位ごとの超過（セクターの平均との差）。
+
+    ``q5`` は :func:`auto_research_india.common.standalone.rank_frame` の ``q5_ew_sec`` と同じ値になる。
+
+    Args:
+        score (pd.DataFrame): スコア月 × 銘柄（高いほど良い）。
+
+    Returns:
+        pd.DataFrame: スコア月 × ``q1``〜``q5``（翌月の超過、小数）。
+
+    Examples:
+        >>> sector_quintiles(score)["q5"].mean() * 1200  # doctest: +SKIP
+    """
+    mem, _ = sa._base()
+    s = score.reindex_like(mem).where(mem)
+    pct = sa._pct_within(s, sa.sector_groups()).to_numpy()
+    q = np.floor(pct * sa.N_Q).clip(max=sa.N_Q - 1) + 1
+    r = sa._nz(sa._demeaned_cached("sec"))
+    return pd.DataFrame(
+        {f"q{k}": sa._group_mean(r, q == k) for k in range(1, sa.N_Q + 1)},
+        index=mem.index,
+    )
+
+
 def gics_tables() -> dict[str, pd.DataFrame]:
     """⑩の同業の決め方を、RBICS の売上構成と GICS 産業（6 桁）で比べる。
 
@@ -590,7 +638,9 @@ def gics_tables() -> dict[str, pd.DataFrame]:
     説明できる分を除いた版（``*_ex_own``）も並べる。``*_common`` は両方に値のある銘柄だけの版。
 
     Returns:
-        dict[str, pd.DataFrame]: ``signal_gics`` → 版 × 指標、``signal_gics_diff`` → RBICS − GICS の同じ月どうしの差。
+        dict[str, pd.DataFrame]: ``signal_gics`` → 版 × 指標、``signal_gics_diff`` → RBICS − GICS の同じ月どうしの差、
+        ``signal_gics_monthly`` → 主な 2 版の上位 20% の月次の超過（小数。``ew`` = 対 EW、``sector`` = 同じセクター内）、
+        ``signal_gics_quantiles`` → 主な 2 版の分位ごとの超過の平均（%/年）。
 
     Examples:
         >>> gics_tables()["signal_gics"]  # doctest: +SKIP
@@ -604,11 +654,12 @@ def gics_tables() -> dict[str, pd.DataFrame]:
     rb = peer_signal(x).reindex_like(mem).where(mem)
     gi = sig_calendar.gics_peer_mean(x, mem)
     code = sig_calendar.gics().reindex(index=mem.index, columns=mem.columns)
+    industry = (code // 100).where(mem)
     both = rb.notna() & gi.notna()
     versions = {
         "rbics": rb,
         "gics": gi,
-        "gics_incl": industry_mean(own, (code // 100).where(mem)),
+        "gics_incl": industry_mean(own, industry),
         "rbics_common": rb.where(both),
         "gics_common": gi.where(both),
         "rbics_ex_own": rank_residual(rb, own),
@@ -643,6 +694,9 @@ def gics_tables() -> dict[str, pd.DataFrame]:
             "n_months": float(len(months)),
             "n_names": float(versions[k].loc[months].notna().sum(axis=1).mean()),
             "corr_own": float(row_rank_corr(versions[k], own).loc[months].mean()),
+            "industry_share": float(
+                between_share(versions[k].loc[months], industry.loc[months]).mean()
+            ),
             **stats(f),
             **{
                 f"{c}_{lab}": float(f.loc[a:b, c].mean() * 1200)
@@ -660,9 +714,19 @@ def gics_tables() -> dict[str, pd.DataFrame]:
         ("rbics_ex_own", "gics_ex_own"),
     )
     diff = {f"{a} - {b}": stats(frames[a] - frames[b]) for a, b in pairs}
+    monthly, quantiles = {}, {}
+    for k in ("rbics", "gics"):
+        f = sa.rank_frame(versions[k]).loc[months]
+        qs = {f"q{i}": f[f"q{i}"] - f["ew"] for i in range(1, sa.N_Q + 1)}
+        sec = sector_quintiles(versions[k]).loc[months]
+        monthly |= {f"{k}|ew": f["q5_ew"], f"{k}|sector": f["q5_ew_sec"]}
+        quantiles[f"{k}|ew"] = pd.DataFrame(qs).mean() * 1200
+        quantiles[f"{k}|sector"] = sec.mean() * 1200
     return {
         "signal_gics": pd.DataFrame(rows).T.rename_axis("version"),
         "signal_gics_diff": pd.DataFrame(diff).T.rename_axis("pair"),
+        "signal_gics_monthly": pd.DataFrame(monthly),
+        "signal_gics_quantiles": pd.DataFrame(quantiles).T.rename_axis("version"),
     }
 
 

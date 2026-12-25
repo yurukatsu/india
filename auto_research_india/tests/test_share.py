@@ -289,3 +289,20 @@ def test_cgo_bins_cover_every_value_once_and_split_at_zero() -> None:
     assert list(t.index) == list(build.CGO_BINS)
     assert t["n_names"].sum() == level.notna().sum().sum()
     assert t["gain"].tolist() == [0.0, 0.0, 1.0, 1.0, 1.0, 1.0]
+
+
+def test_sector_quintiles_rank_inside_each_sector(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """分位はセクターごとに付ける（全体の順位ではなく、セクターの中の順位で決まる）。"""
+    idx = pd.to_datetime(["2015-01-31"])
+    names = list("ABCDEFGHIJ")
+    sector = pd.DataFrame([[10.0] * 5 + [20.0] * 5], idx, names)
+    score = pd.DataFrame([[1, 2, 3, 4, 5, 101, 102, 103, 104, 105]], idx, names)
+    ret = np.array([[-0.2, -0.1, 0.0, 0.1, 0.2] * 2])
+    member = pd.DataFrame(True, idx, names)
+    monkeypatch.setattr(build.sa, "_base", lambda: (member, None))
+    monkeypatch.setattr(build.sa, "sector_groups", lambda: sector)
+    monkeypatch.setattr(build.sa, "_demeaned_cached", lambda kind: ret)
+    q = build.sector_quintiles(score.astype(float)).iloc[0]
+    assert q.round(6).tolist() == [-0.2, -0.1, 0.0, 0.1, 0.2]
